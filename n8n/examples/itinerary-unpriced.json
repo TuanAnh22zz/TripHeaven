@@ -1,0 +1,13 @@
+{
+  "title": "Chuyến đi Đà Nẵng",
+  "summary": "Lịch trình tự túc trong ngày.",
+  "selectedRefs": [],
+  "days": [
+    {
+      "date": "2031-03-02",
+      "activities": [
+        { "title": "Thời gian tự do", "description": "", "start": "09:00", "end": "11:00", "ref": null }
+      ]
+    }
+  ]
+}

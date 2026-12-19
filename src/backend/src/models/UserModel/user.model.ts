@@ -25,80 +25,98 @@ export class User extends Model<User> {
         primaryKey: true,
         type: DataType.INTEGER
     })
-    user_id: number;
+    declare user_id: number;
 
     @Column({
         allowNull: false,
         unique: true,
         type: DataType.STRING
     })
-    username: string;
+    declare username: string;
+
+    @Column({
+    allowNull: true,
+    unique: true,
+    type: DataType.STRING,
+    })
+    declare google_id: string | null;
 
     @Column({
         allowNull: false,
         unique: true,
         type: DataType.STRING
     })
-    email: string;
-
-    @Column({
-        allowNull: false,
-        type: DataType.STRING
-    })
-    password: string;
+    declare email: string;
 
     @Column({
         allowNull: true,
         type: DataType.STRING
     })
-    first_name: string;
+    declare password: string | null;
 
     @Column({
         allowNull: true,
         type: DataType.STRING
     })
-    last_name: string;
+    declare first_name: string;
+
+    @Column({
+        allowNull: true,
+        type: DataType.STRING
+    })
+    declare last_name: string;
 
     @Column({
         allowNull: true,
         unique: true,
         type: DataType.STRING
     })
-    phone: string;
+    declare phone: string;
 
     @Column({
         allowNull: true,
         type: DataType.DATE
     })
-    date_of_birth: Date;
+    declare date_of_birth: Date;
 
     @Column({
         allowNull: true,
         type: DataType.STRING
     })
-    gender: string;
+    declare gender: string;
 
 
     @Column({
         allowNull: true,
         type: DataType.TEXT
     })
-    address: string;
+    declare address: string;
 
     @Column({
         allowNull: true,
         defaultValue: UserRoles.Customer,
         type: DataType.ENUM(...Object.values(UserRoles))
     })
-    role: UserRoles;
+    declare role: UserRoles;
+
+    @Column({
+        allowNull: true,
+        type: DataType.STRING(255) 
+    })
+    declare avatar_url: string; 
 
     @HasMany(() => Booking, { as: 'bookings' }) 
-    bookings: Booking[];
+    declare bookings: Booking[];
 
 
      comparePassword(password: string) {
-        const {password: passwordHashed} = this.get({plain: true} )
-        return bcrypt.compareSync(password, passwordHashed)
+       const passwordHashed = this.getDataValue('password');
+
+        if (!passwordHashed) {
+            return false;
+        }
+
+        return bcrypt.compareSync(password, passwordHashed);
     }
 
     getUserWithoutPassword() {
@@ -107,13 +125,12 @@ export class User extends Model<User> {
     }
 
     @BeforeValidate
-    static hashPassword(user: User){
-        if(user.isNewRecord){
-            const password = user.get('password')
-            const hashedPassword = bcrypt.hashSync(password, 10)
+    static hashPassword(user: User) {
+    if (!user.isNewRecord) return;
 
-            user.setDataValue('password', hashedPassword)
-            
-        }
-    }
+    const password = user.get('password');
+    if (!password) return;
+
+    user.setDataValue('password', bcrypt.hashSync(password, 10));
+}
 }

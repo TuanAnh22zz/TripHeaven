@@ -11,7 +11,7 @@ import { Tour } from './tour.model';
   
   @Table({
     tableName: 'tour_images',
-    timestamps: false, // Bảng này không có created_at và updated_at
+    timestamps: false, 
   })
   export class TourImage extends Model<TourImage> {
     @PrimaryKey
@@ -22,16 +22,7 @@ import { Tour } from './tour.model';
     })
     image_id: number;
   
-   
-    @ForeignKey(() => Tour) 
-    @Column({
-      allowNull: false, 
-      type: DataType.INTEGER,
-    })
-    tour_id: number;
   
-   
-   
   
     @Column({
       allowNull: false,
@@ -57,6 +48,13 @@ import { Tour } from './tour.model';
       defaultValue: 0,
     })
     display_order: number;
+
+    @ForeignKey(() => Tour) 
+    @Column({
+      allowNull: false, 
+      type: DataType.INTEGER,
+    })
+    tour_id: number;
 
     @BelongsTo(() => Tour, 'tour_id')
     tour: Tour;

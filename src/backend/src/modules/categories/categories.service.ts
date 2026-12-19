@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { Categories } from 'src/models/BlogModel/categories.model';
+import { PostCategories } from 'src/models/BlogModel/blog_categories.model';
 import { Helper } from 'src/utils/helpers';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
@@ -9,21 +11,30 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 export class CategoriesService {
 
   constructor(
-    @InjectModel(Categories) private readonly categoriesModel: typeof Categories
+    @InjectModel(Categories) private readonly categoriesModel: typeof Categories,
+    @InjectModel(PostCategories) private readonly postCategoriesModel: typeof PostCategories,
   ) {}
 
   async create(createCategoryDto: CreateCategoryDto) {
-      const alreadyExists = await this.categoriesModel.findOne({
-        where: {
-          slug: Helper.makeSlugFromString(createCategoryDto.name)
-        }
-      })
-      if(alreadyExists){
-        throw new BadRequestException("Danh mục đã tồn tại")
-      }
+    const slug = Helper.makeSlugFromString(createCategoryDto.name);
+    const alreadyExists = await this.categoriesModel.findOne({
+      where: { [Op.or]: [{ name: createCategoryDto.name }, { slug }] },
+    });
+    if (alreadyExists) {
+      throw new BadRequestException('Danh mục đã tồn tại.');
+    }
 
-      const newCategories = await this.categoriesModel.create(createCategoryDto as any)
-      return newCategories;
+    const lastCategory = await this.categoriesModel.findOne({
+      attributes: ['sortOrder'],
+      order: [['sortOrder', 'DESC']],
+    });
+    const sortOrder = createCategoryDto.sortOrder ?? Number(lastCategory?.sortOrder ?? 0) + 1;
+
+    return this.categoriesModel.create({
+      name: createCategoryDto.name,
+      slug,
+      sortOrder,
+    } as any);
 
   }
 
@@ -34,28 +45,40 @@ export class CategoriesService {
   }
 
   async findOne(id: number) {
-    return await this.categoriesModel.findByPk(id)
+    const category = await this.categoriesModel.findByPk(id);
+    if (!category) throw new NotFoundException('Không tìm thấy danh mục.');
+    return category;
   }
 
  async update(categories_id: number, updateCategoryDto: UpdateCategoryDto) {
-    const alreadyExists = await this.categoriesModel.findByPk(categories_id)
-    if(!alreadyExists){
-      throw new BadRequestException("Không tìm thấy danh mục.")
-    }
-
-    const update = await this.categoriesModel.update(updateCategoryDto,{
+    const category = await this.findOne(categories_id);
+    const name = updateCategoryDto.name ?? category.name;
+    const slug = Helper.makeSlugFromString(name);
+    const duplicate = await this.categoriesModel.findOne({
       where: {
-        categories_id
-      }
-    })
+        slug,
+        categories_id: { [Op.ne]: categories_id },
+      },
+    });
+    if (duplicate) throw new BadRequestException('Danh mục đã tồn tại.');
 
-    const message = update[0] > 0 
-      ? "Danh mục đã được cập nhật" 
-      : "Danh mục chưa được cập nhật"
-    return message
+    const sortOrder = updateCategoryDto.sortOrder ?? category.sortOrder;
+    const duplicateOrder = await this.categoriesModel.findOne({
+      where: {
+        sortOrder,
+        categories_id: { [Op.ne]: categories_id },
+      },
+    });
+    if (duplicateOrder) throw new BadRequestException('Thứ tự danh mục đã được sử dụng.');
+
+    await category.update({ ...updateCategoryDto, name, slug, sortOrder });
+    return category;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} category`;
+  async remove(id: number) {
+    const category = await this.findOne(id);
+    await this.postCategoriesModel.destroy({ where: { category_id: id } });
+    await category.destroy();
+    return { message: 'Xóa danh mục thành công.' };
   }
 }

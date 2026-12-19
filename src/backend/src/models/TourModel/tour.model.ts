@@ -1,15 +1,17 @@
-import {Table,  Column, Model, DataType, PrimaryKey, AutoIncrement, ForeignKey, BelongsTo, BelongsToMany, HasMany } from "sequelize-typescript";
-import { Destination } from "./destination.modal";
-import { TourDeparture } from "./tour_departure.model";
-import { TourDestination } from "./tour_destination.modal";
+import {Table,  Column, Model, DataType, PrimaryKey, AutoIncrement, ForeignKey, BelongsTo, BelongsToMany, HasMany, HasOne, BeforeValidate } from "sequelize-typescript";
+import Helper from "src/utils/helpers";
+import { Booking } from "../BookingModel/booking.model";
+import { Destination } from "./destination.model";
+import { Itinerary } from "./itinerary.model";
+import { PriceOption } from "./price.model.";
+import { TourDestination } from "./tour_destination.model";
 import { TourImage } from "./tour_image.model";
-import { TourType } from "./tour_types.modal";
-
+import { TourType } from "./tour_types.model";
+import { TourDiscount } from "./tour_discount.model";
 export enum TourStatus {
     Active = "active",
     Inactive = "inactive",
   }
-  
   @Table({
     tableName: "tours",
     timestamps: true,
@@ -22,118 +24,125 @@ export enum TourStatus {
     @Column({
       type: DataType.INTEGER,
     })
-    tour_id: number;
+    declare tour_id: number;
   
     @Column({
       allowNull: false,
       type: DataType.STRING(255),
     })
-    name: string;
+    declare name: string;
   
     @Column({
       allowNull: false,
       unique: true,
       type: DataType.STRING(255),
     })
-    slug: string;
+    declare slug: string;
+
+    @Column({
+      allowNull: false, 
+      type: DataType.INTEGER,
+    })
+    declare duration_days: number;
 
     @Column({
         allowNull: true,
         type: DataType.STRING(255),
       })
-      accommodation: string;
+      declare accommodation: string;
 
       @Column({
         allowNull: true,
         type: DataType.STRING(100),
       })
-      best_season: string;
+      declare best_season: string;
     
   
     @Column({
       allowNull: true,
       type: DataType.STRING(255),
     })
-    journey: string;
+    declare journey: string;
 
     @Column({
       allowNull: true,
       type: DataType.STRING(255),
     })
-    meal: string;
+    declare meal: string;
 
   
     @Column({
       allowNull: true,
       type: DataType.TEXT,
     })
-    description: string;
-  
-    @Column({
-      allowNull: true,
-      type: DataType.TEXT,
-    })
-    itinerary: string;
-  
-    @Column({
-      allowNull: false,
-      type: DataType.DECIMAL(12, 2),
-    })
-    price_adult: number;
-  
-    @Column({
-      allowNull: true,
-      type: DataType.DECIMAL(12, 2),
-    })
-    price_child: number;
+    declare description: string;
   
     @Column({
       allowNull: true,
       type: DataType.STRING(255),
     })
-    main_image_url: string;
-  
-    
-  
+    declare main_image_url: string;
+   
     @Column({
       allowNull: false,
       type: DataType.ENUM(...Object.values(TourStatus)),
       defaultValue: TourStatus.Active,
     })
-    status: TourStatus;
+    declare status: TourStatus;
   
     @Column({
       allowNull: false,
       type: DataType.DATE,
       defaultValue: DataType.NOW,
     })
-    created_at: Date;
+    declare created_at: Date;
   
     @Column({
       allowNull: true,
       type: DataType.DATE,
     })
-    updated_at: Date;
+    declare updated_at: Date;
 
     @ForeignKey(() => TourType)
     @Column({
         allowNull: false,
         type: DataType.INTEGER,
     })
-    tour_type_id: number;
+    declare tour_type_id: number;
 
     @BelongsTo(() => TourType)
-    tourType: TourType;
+    declare tourType: TourType;
 
 
     @BelongsToMany(() => Destination, () => TourDestination)
-    destinations: Destination[];
+    declare destinations: Destination[];
 
-    @HasMany(() => TourImage, 'tour_id')
-    images: TourImage[];
 
-    @HasMany(() => TourDeparture)
-    departures: TourDeparture[];
+    @HasMany(() => TourImage)
+    declare images: TourImage[];
+
+
+    @HasMany(() => Itinerary) 
+    declare itineraries: Itinerary[];
+
+    @HasMany(() => PriceOption) 
+    declare price_options: PriceOption[];
+
+    @HasMany(() => Booking)
+    declare bookings: Booking[];
+
+    @HasOne(() => TourDiscount, { as: 'discount' })
+    declare discount: TourDiscount;
 
     
+    @BeforeValidate 
+    static makeSlug(newTour: Destination){
+      const name = newTour.dataValues.name
+      if(name){
+         const slug = Helper.makeSlugFromString(name);
+         console.log({name})
+         newTour.setDataValue('slug', slug)
+      }
+  
+  }
   }

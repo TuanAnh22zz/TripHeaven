@@ -1,5 +1,5 @@
 import { memo, FC } from 'react';
-import LayoutContainer from '../../components/All/LayoutContainer';
+import LayoutContainer from '../../Components/All/LayoutContainer';
 //@ts-ignore
 import VideoBackground from '../../assets/images/discount-bg.jpg'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';

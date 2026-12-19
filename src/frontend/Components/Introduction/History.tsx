@@ -2,7 +2,7 @@ import React, {memo} from 'react'
 import LayoutContainer from '../All/LayoutContainer';
 //@ts-ignore
 import HistoryBackground from '../../assets/images/Introduction/map-bg.png'
-import useAnimationScroll from '../../Hook/Animation/useAnimationScroll';
+import useAnimationScroll from '../../hook/Animation/useAnimationScroll';
 
 function History () {
     const { ref: ref1, view: view1 } = useAnimationScroll(0.3);

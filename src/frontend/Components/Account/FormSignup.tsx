@@ -1,27 +1,23 @@
-import { memo } from "react";
-import { Link } from 'react-router-dom';
-import LayoutContainer from "../../components/All/LayoutContainer";
-import Button from "../../components/All/Button";
-import useAnimationLogin from "../../hook/Animation/useAnimationLogin";
+import { memo, useState } from "react";
+import LayoutContainer from "../../Components/All/LayoutContainer";
 import { useRegisterForm } from "../../hook/useRegisterForm";
 import ErrorMessage from "../All/ErrorMessage";
-import SuccessModal from "../All/SuccessModal";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 
 type AuthFormPage = {
     toggleChange: (value:"login" | "signup" | "reset") => void
 }
 
-
 function FormSignup ({toggleChange}:AuthFormPage) {
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const { 
         formData, 
         error, 
         isLoading, 
-        isSuccessModalOpen,
         handleChange, 
-        handleSubmit,
-        handleCloseModal
+        handleSubmit
     } = useRegisterForm();
     return(
         <div>
@@ -51,7 +47,27 @@ function FormSignup ({toggleChange}:AuthFormPage) {
                                     Password
                                     <span className="text-red-500">*</span>
                                 </label>
-                                <input type={"password"} name="password" id="password" required placeholder="Password" value={formData.password} onChange={handleChange} className="w-full solid border-[2px] px-[20px] py-[15px] mt-[10px] focus:border-main outline-none" />
+                                <div className="relative mt-[10px] mb-[30px]">
+                                    <input
+                                        type={isPasswordVisible ? "text" : "password"}
+                                        name="password"
+                                        id="password"
+                                        required
+                                        placeholder="Password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        className="w-full border-[2px] px-[20px] py-[15px] pr-12 focus:border-main outline-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsPasswordVisible((visible) => !visible)}
+                                        aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                        aria-pressed={isPasswordVisible}
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-main"
+                                    >
+                                        <FontAwesomeIcon icon={isPasswordVisible ? faEyeSlash : faEye} />
+                                    </button>
+                                </div>
                            </div>
                            <ErrorMessage message={error} />
 
@@ -84,13 +100,6 @@ function FormSignup ({toggleChange}:AuthFormPage) {
                     </div>
                 </div>
             </LayoutContainer>
-            <SuccessModal
-                            isOpen={isSuccessModalOpen}
-                            onClose={handleCloseModal}
-                            title="Đăng Ký Thành Công!"
-                            message="Tài khoản của bạn đã được tạo. Hãy đăng nhập để bắt đầu khám phá."
-                            buttonText="Đi đến Đăng nhập"
-            />
         </div>
     );
 }

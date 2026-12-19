@@ -1,6 +1,7 @@
 import { type } from "os";
-import { Column, DataType, Table, Model, PrimaryKey } from "sequelize-typescript";
-
+import { Column, DataType, Table, Model, PrimaryKey, BelongsToMany } from "sequelize-typescript";
+import { Blog } from './blog.model';
+import { PostTags } from './blog_tags.model';
 
 @Table({
    tableName: 'tags',
@@ -30,4 +31,7 @@ export class Tags extends Model<Tags> {
         type: DataType.STRING
      })
      slug: string;
+
+     @BelongsToMany(() => Blog, () => PostTags, 'tag_id', 'post_id')
+     blogs: Blog[];
 }

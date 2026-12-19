@@ -12,13 +12,13 @@
     export class PostCategories extends Model<PostCategories> {
         
         @Column({
-            allowNull:false,
+            allowNull:true,
             type: DataType.STRING
         })
         name: string;
 
         @Column({
-            allowNull:false,
+            allowNull:true,
             type: DataType.STRING
         })
         slug: string;

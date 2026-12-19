@@ -1,7 +1,9 @@
 import { memo } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {faCalendarDays, faAngleRight,faUsers,faArrowRight} from '@fortawesome/free-solid-svg-icons';
+// @ts-ignore
 import LayoutContainer from "../All/LayoutContainer";
+// @ts-ignore
 import Button from "../All/Button";
 
 function PopupSelectDay() {

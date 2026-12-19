@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import LayoutContainer from '../../components/All/LayoutContainer';
+import LayoutContainer from '../../Components/All/LayoutContainer';
 import React, { useRef, useState } from 'react';
 //@ts-ignore
 import CommentBackground from '../../assets/images/testimonial-bg-2.jpg'

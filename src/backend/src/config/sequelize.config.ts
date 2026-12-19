@@ -8,12 +8,20 @@ import { PostTags } from "src/models/BlogModel/blog_tags.model";
 import { Tags } from "src/models/BlogModel/tags.model";
 import { User } from "src/models/UserModel/user.model";
 import {Tour} from "src/models/TourModel/tour.model"
-import {TourType} from "src/models/TourModel/tour_types.modal"
-import { TourDestination } from "src/models/TourModel/tour_destination.modal";
-import { Destination } from "src/models/TourModel/destination.modal";
+import {TourType} from "src/models/TourModel/tour_types.model"
+import { TourDestination } from "src/models/TourModel/tour_destination.model";
+import { Destination } from "src/models/TourModel/destination.model";
 import { TourImage } from "src/models/TourModel/tour_image.model";
 import { Booking } from "src/models/BookingModel/booking.model";
-import { TourDeparture } from "src/models/TourModel/tour_departure.model";
+import { Itinerary } from "src/models/TourModel/itinerary.model";
+import { PriceOption } from "src/models/TourModel/price.model.";
+import { TourDiscount } from "src/models/TourModel/tour_discount.model";
+import { ChatConversation } from "src/models/ChatModel/chat-conversation.model";
+import { ChatMessage } from "src/models/ChatModel/chat-message.model";
+import { PayOSPayment } from "src/models/PaymentModel/payos-payment.model";
+import { PayOSPaymentEvent } from "src/models/PaymentModel/payos-payment-event.model";
+import { AiTourQuote } from "src/models/AiTourModel/ai-tour-quote.model";
+import { CustomTour } from "src/models/AiTourModel/ai-tour.model";
 
 export const sequelizeConfig = (configServices: ConfigService): SequelizeModuleOptions => ({
   
@@ -36,9 +44,17 @@ export const sequelizeConfig = (configServices: ConfigService): SequelizeModuleO
           TourType, 
           TourDestination, 
           Destination, 
-          TourImage, 
+          TourImage,
+          CustomTour,
+          AiTourQuote,
           Booking, 
-          TourDeparture],
+          Itinerary,
+          PriceOption,
+          TourDiscount,
+          ChatConversation,
+          ChatMessage,
+          PayOSPayment,
+          PayOSPaymentEvent],
           
         autoLoadModels: true,
         synchronize: true,

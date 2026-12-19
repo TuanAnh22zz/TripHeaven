@@ -1,0 +1,1773 @@
+{
+  "id": "TripHeaven_AI_Tour_Main",
+  "name": "TH_CORE_01_Tour_Orchestrator",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tripheaven-ai-tour",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b481f7039db054569ecf2c2322e600d7",
+      "name": "Authenticated webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "tripheaven-ai-tour"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\nconst date = (value) => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value));\nif (!input || input.schemaVersion !== 1 || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.jobId) ||\n  !Number.isInteger(input.attempt) || input.attempt < 1 || input.attempt > 5 ||\n  !/^[a-f0-9]{64}$/.test(input.callbackToken) ||\n  !Number.isFinite(Date.parse(input.deadlineAt)) || Date.parse(input.deadlineAt) <= Date.now() ||\n  typeof input.revision !== 'boolean' || typeof input.suggestDestination !== 'boolean' || typeof input.lodging !== 'boolean' ||\n  !['AIR','AUTO','TRAIN','BUS','CAR'].includes(input.transport) || input.locale !== 'vi-VN' || input.currency !== 'VND' ||\n  !date(input.startDate) || !date(input.endDate) || !Number.isInteger(input.durationDays) || input.durationDays < 1 || input.durationDays > 14 ||\n  (Date.parse(input.endDate) - Date.parse(input.startDate)) / 86400000 + 1 !== input.durationDays ||\n  !Number.isSafeInteger(input.totalBudget) || input.totalBudget < 1 ||\n  !Number.isInteger(input.travellers?.adults) || !Number.isInteger(input.travellers?.children) ||\n  input.travellers.adults < 1 || input.travellers.children < 0 || input.travellers.adults + input.travellers.children > 30 ||\n  !Array.isArray(input.destinations) || !input.destinations.length || input.destinations.length > 30 ||\n  input.destinations.some((item) => !Number.isInteger(item?.id) || item.id < 1 || typeof item.name !== 'string' || !item.name.trim()) ||\n  (input.flightType !== undefined && !['ONE_WAY', 'ROUND_TRIP'].includes(input.flightType))) {\n  throw new Error('INVALID_TOUR_ENVELOPE');\n}\nreturn [{ json: { jobId: input.jobId, attempt: input.attempt, callbackToken: input.callbackToken,\n  executionId: String($execution.id), revision: input.revision, needsDiscovery: input.suggestDestination,\n  needsFlight: ['AIR', 'AUTO'].includes(input.transport), needsHotel: input.lodging } }];"
+      },
+      "id": "1fb007b976b97842384366bd9f6695dd",
+      "name": "Validate envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Tour_Start"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "f3e1d15461fd8665b85765d9cd86deaf",
+      "name": "Tour_Start",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6d2eb7cab78812cf7bbea0e5cce88605",
+              "leftValue": "={{ $('Validate envelope').first().json.revision }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "196766f913d229a3d5bcf476b94c1584",
+      "name": "Is a revision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Supervisor"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "e74806393337f1d6dc233b8da7a6aac0",
+      "name": "Supervisor",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "219b4e06b77771fb3ab82c73332cca18",
+              "leftValue": "={{ $('Validate envelope').first().json.needsDiscovery }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b299933f6d8349a576c886426578a37a",
+      "name": "Needs destination discovery",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Destination_Discovery"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a850fe908fb48bc4f207e640571eea25",
+      "name": "Destination_Discovery",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c157b070612118ae5c344632659d6001",
+              "leftValue": "={{ $('Validate envelope').first().json.needsFlight }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86821592fe1da12b4f8a1a37dae4cac3",
+      "name": "Needs flights",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Flight_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d694178b7449cecedb43ba5b3fb12743",
+      "name": "Flight_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1872,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "adbdd192f9601d4ce32978b99e6b43a8",
+              "leftValue": "={{ $('Validate envelope').first().json.needsHotel }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "07007a11c8da16befd556cbe7365ad3c",
+      "name": "Needs lodging",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2096,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Hotel_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "31c7495b7c4acd28ef6720ab60f9793f",
+      "name": "Hotel_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2320,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Destination_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4ad4e081319c51b37a289d7b64d2af8d",
+      "name": "Destination_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2544,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Food_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4d614b77c0ba24867c2760144f2d913d",
+      "name": "Food_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2768,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Transport_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "3f13e60c6a5acfa8a05ec575c8529f3f",
+      "name": "Transport_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2992,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Itinerary_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "1bbb9180242695b38f24a4992397da90",
+      "name": "Itinerary_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3216,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Itinerary_Planner"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "cd803a02924f9e6b4fb67bf23321cb33",
+      "name": "Itinerary_Planner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3504,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Tour_Revision"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "be0746a0e312588f56155cafeb82dd62",
+      "name": "Tour_Revision",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3504,
+        -300
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Quality_Gate"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "72e45e3a65e8be3527b0262311c705eb",
+      "name": "Quality_Gate",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3760,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "118cc241c8d4756726425b7ac4c183df",
+              "leftValue": "={{ !$('Validate envelope').first().json.revision && $json.quality?.repairable === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6de88ae1058b32c82bb944d909735e5f",
+      "name": "Needs budget repair",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3984,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Budget_Optimizer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8be89939d03289e7d547d63e9d00d8d3",
+      "name": "Budget_Optimizer",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4208,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Tour_Validation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "c49f70928d811dced96c90f5c136637e",
+      "name": "Tour_Validation",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4480,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Tour_Error_Handler"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate envelope').first().json.jobId }}",
+            "attempt": "={{ $('Validate envelope').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate envelope').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate envelope').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "819061e246d451f0834b7a7fd0a18905",
+      "name": "Tour_Error_Handler",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 01 · Gateway\nXác thực Header Auth, kiểm payload và nhận job.\nInput: yêu cầu từ TripHeaven. Output: job context.",
+        "width": 900,
+        "height": 395,
+        "color": 7
+      },
+      "id": "be6eb352a637038f4c927c14c4b8a090",
+      "name": "01 · Gateway",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 02 · Intelligence\nSupervisor xác định chiến lược. Discovery chỉ chạy khi khách chưa chọn điểm đến.\nOutput: điểm đến có ID xác thực.",
+        "width": 700,
+        "height": 395,
+        "color": 4
+      },
+      "id": "748cb323f18c9a991b978f4a25fdcc6a",
+      "name": "02 · Intelligence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        870,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 03 · Research\nFlight và Hotel lọc theo nhu cầu. Các kết quả được chuẩn hóa và tích lũy trong NestJS.\nProvider lỗi trả trạng thái từng phần. Không yêu cầu worker hoặc Redis.",
+        "width": 1810,
+        "height": 395,
+        "color": 5
+      },
+      "id": "946efa8f0772eb3d4bc04275f4e7308b",
+      "name": "03 · Research",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 04 · Planning\nLập lịch từ nguồn đã thu thập. Revision chạy nhánh riêng.",
+        "width": 275,
+        "height": 665,
+        "color": 6
+      },
+      "id": "389715dc49b7e3206bfb0ddb526d1152",
+      "name": "04 · Planning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 05 · Quality & Budget\nKiểm toán chi phí và ràng buộc bằng code. Tối ưu chỉ khi có phương án khả dụng.",
+        "width": 690,
+        "height": 395,
+        "color": 3
+      },
+      "id": "9a97958d44600ed750150ee3a28d0abf",
+      "name": "05 · Quality & Budget",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3720,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 06 · Delivery\nKiểm tra lần cuối và lưu tour vào PostgreSQL theo job.",
+        "width": 290,
+        "height": 395,
+        "color": 4
+      },
+      "id": "e51dabe5484ba1d7a1e8ef5c07496413",
+      "name": "06 · Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4415,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 07 · Error handling\nBáo lỗi hạ tầng bằng mã đã định nghĩa. Token theo job. Không trả stack trace.",
+        "width": 340,
+        "height": 290,
+        "color": 2
+      },
+      "id": "88a2cfcc4f6deb523f05f6b4240e5c76",
+      "name": "07 · Error handling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4415,
+        225
+      ]
+    }
+  ],
+  "connections": {
+    "Authenticated webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate envelope": {
+      "main": [
+        [
+          {
+            "node": "Tour_Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tour_Start": {
+      "main": [
+        [
+          {
+            "node": "Is a revision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is a revision": {
+      "main": [
+        [
+          {
+            "node": "Tour_Revision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supervisor": {
+      "main": [
+        [
+          {
+            "node": "Needs destination discovery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs destination discovery": {
+      "main": [
+        [
+          {
+            "node": "Destination_Discovery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs flights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destination_Discovery": {
+      "main": [
+        [
+          {
+            "node": "Needs flights",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs flights": {
+      "main": [
+        [
+          {
+            "node": "Flight_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs lodging",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flight_Research": {
+      "main": [
+        [
+          {
+            "node": "Needs lodging",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs lodging": {
+      "main": [
+        [
+          {
+            "node": "Hotel_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Destination_Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hotel_Research": {
+      "main": [
+        [
+          {
+            "node": "Destination_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destination_Research": {
+      "main": [
+        [
+          {
+            "node": "Food_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Food_Research": {
+      "main": [
+        [
+          {
+            "node": "Transport_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transport_Research": {
+      "main": [
+        [
+          {
+            "node": "Itinerary_Research",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Itinerary_Research": {
+      "main": [
+        [
+          {
+            "node": "Itinerary_Planner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Itinerary_Planner": {
+      "main": [
+        [
+          {
+            "node": "Quality_Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tour_Revision": {
+      "main": [
+        [
+          {
+            "node": "Quality_Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality_Gate": {
+      "main": [
+        [
+          {
+            "node": "Needs budget repair",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs budget repair": {
+      "main": [
+        [
+          {
+            "node": "Budget_Optimizer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Budget_Optimizer": {
+      "main": [
+        [
+          {
+            "node": "Tour_Validation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tour_Validation": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Tour_Error_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "id": "c4d0ec1e02d638dc",
+      "name": "TH · Core & Gateway"
+    }
+  ]
+}

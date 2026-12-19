@@ -2,8 +2,8 @@
 import { memo,FC } from 'react';
 //@ts-ignore
 import IntroductionBackground from '../../assets/images/plane2-2zxczxc.png'
-import LayoutContainer from '../../components/All/LayoutContainer';
-import Button from '../../components/All/Button';
+import LayoutContainer from '../../Components/All/LayoutContainer';
+import Button from '../../Components/All/Button';
 //@ts-ignore
 import Image1 from '../../assets/images/about-1-1.jpg'
 //@ts-ignore

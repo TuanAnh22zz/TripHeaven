@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "jobId": "f7444c2a-e5c0-46ea-9e08-78e6610e50cd",
+  "taskId": "f7444c2a-e5c0-46ea-9e08-78e6610e50cd:hotel",
+  "specialistType": "hotel",
+  "status": "SUCCESS",
+  "candidates": [{
+    "ref": "hotel:demo",
+    "task": "hotel",
+    "source": "Demo",
+    "name": "Phương án lưu trú mẫu",
+    "detail": "Dữ liệu minh họa, không thể đặt.",
+    "retrievedAt": "2032-09-01T05:00:00.000Z",
+    "dataStatus": "DEMO",
+    "cost": { "unit": 900000, "basis": "PER_GROUP", "status": "DEMO", "currency": "VND" }
+  }],
+  "sources": [{
+    "ref": "hotel:demo",
+    "source": "Demo",
+    "retrievedAt": "2032-09-01T05:00:00.000Z",
+    "dataStatus": "DEMO",
+    "cost": { "unit": 900000, "basis": "PER_GROUP", "status": "DEMO", "currency": "VND" }
+  }],
+  "warnings": [],
+  "errors": [],
+  "retrievedAt": "2032-09-01T05:00:00.000Z",
+  "executionDuration": 0
+}

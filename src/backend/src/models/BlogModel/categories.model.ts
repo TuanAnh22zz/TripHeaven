@@ -1,7 +1,9 @@
 import { Headers } from "@nestjs/common";
 import { type } from "os";
-import { Column, DataType, Table, Model, ForeignKey, PrimaryKey, BeforeCreate, BeforeValidate, BeforeUpdate } from "sequelize-typescript";
+import { Column, DataType, Table, Model, ForeignKey, PrimaryKey, BeforeCreate, BeforeValidate, BeforeUpdate, BelongsToMany } from "sequelize-typescript";
 import { Helper } from "src/utils/helpers";
+import { Blog } from './blog.model';
+import { PostCategories } from './blog_categories.model';
 
 @Table({
    tableName: 'categories',
@@ -36,6 +38,9 @@ export class Categories extends Model<Categories> {
       type: DataType.INTEGER
    })
    sortOrder: number;
+
+   @BelongsToMany(() => Blog, () => PostCategories, 'category_id', 'post_id')
+   blogs: Blog[];
 
     @BeforeValidate 
     static makeSlug(newCategories: Categories){

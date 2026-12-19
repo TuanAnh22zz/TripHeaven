@@ -1,0 +1,498 @@
+.admin-shell {
+  @apply bg-white font-sans text-sm leading-normal text-gray-900;
+  --admin-sidebar-width: theme('spacing.64');
+  --admin-bg: theme('colors.gray.50');
+  --admin-surface: theme('colors.white');
+  --admin-text: theme('colors.gray.900');
+  --admin-muted: theme('colors.gray.600');
+  --admin-border: theme('colors.gray.200');
+  --admin-green: theme('colors.main');
+  --admin-green-hover: theme('colors.green.600');
+  --admin-green-light: theme('colors.green.50');
+  --cui-primary: theme('colors.main');
+  --admin-chart-primary: theme('colors.main');
+  --admin-chart-confirmed: theme('colors.green.600');
+  --admin-chart-pending: theme('colors.amber.500');
+  --admin-chart-completed: theme('colors.blue.500');
+  --admin-chart-cancelled: theme('colors.red.500');
+}
+.admin-shell.is-collapsed { --admin-sidebar-width: theme('spacing.12'); }
+.admin-shell a { @apply text-gray-900; }
+.admin-shell :where(a, button, input, select, textarea, summary):focus-visible { outline-color: theme('colors.green.700'); }
+
+.admin-shell .admin-sidebar { @apply bg-gray-50; }
+.admin-shell .admin-brand-row { @apply h-16 px-3; }
+.admin-shell .admin-brand { @apply gap-2 rounded-md text-sm; }
+.admin-shell .admin-brand-mark { @apply h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-transparent; }
+.admin-shell .admin-brand-mark img { @apply h-7 w-auto max-w-none; justify-self: start; }
+.admin-shell .admin-brand small { @apply text-xs text-gray-600; }
+.admin-shell .admin-navigation { @apply px-2 pb-4 pt-2; }
+.admin-shell .admin-nav-group + .admin-nav-group { @apply mt-4; }
+.admin-shell .admin-nav-label { @apply mb-1 px-2 text-xs font-medium normal-case tracking-normal text-gray-600; }
+.admin-shell .admin-nav-link { @apply min-h-8 gap-2 rounded-md px-2 py-1.5 font-normal; }
+.admin-shell .admin-nav-link .icon { @apply h-4 w-4 text-gray-700; }
+.admin-shell .admin-nav-link:hover { @apply bg-gray-100; }
+.admin-shell .admin-nav-link.is-active { @apply bg-main/15 font-medium; color: theme('colors.green.900') !important; }
+.admin-shell .admin-nav-link.is-active .icon { @apply text-green-800; }
+.admin-shell .admin-sidebar-footer { @apply border-0 p-2; }
+.admin-shell .admin-account-sidebar .admin-account { @apply min-h-12 w-full justify-start gap-2 bg-transparent px-1.5 py-1; }
+.admin-shell .admin-account-sidebar .admin-account:hover { @apply bg-gray-100; }
+.admin-shell .admin-account-sidebar .admin-account::after { @apply ml-auto; }
+.admin-shell .admin-account-name { @apply block flex-1 text-left text-sm leading-tight; }
+.admin-shell .admin-account-name small, .admin-shell .admin-account-menu-label small { @apply block text-xs font-normal text-gray-600; }
+.admin-shell .admin-account-avatar { @apply h-8 w-8 shrink-0 rounded-lg bg-green-100 text-xs text-green-900; }
+.admin-shell .admin-account-header .admin-account { @apply rounded-full bg-transparent p-0; }
+.admin-shell .admin-account-header .admin-account::after { display: none; }
+.admin-shell .admin-account-header .admin-account-avatar { @apply rounded-full; }
+.admin-shell .admin-account-menu .dropdown-menu { @apply min-w-48 rounded-lg border-gray-200 bg-white p-1 text-sm shadow-sm; }
+.admin-shell .admin-account-menu .dropdown-item { @apply rounded-md px-2 py-1.5 text-sm; }
+.admin-shell .admin-account-menu .dropdown-item:where(:hover, :focus, :active) { @apply bg-gray-100 text-gray-900; }
+.admin-shell .admin-account-menu-label { @apply mb-1 border-b border-gray-200 px-2 py-1.5; overflow-wrap: anywhere; }
+.admin-shell .admin-account-menu-label strong { @apply font-medium; }
+
+.admin-shell .admin-topbar { @apply h-16 min-h-0 gap-2 border-0 bg-white px-4; }
+.admin-shell.is-collapsed .admin-topbar { @apply h-12; }
+.admin-shell .admin-topbar-start, .admin-shell .admin-topbar-end { @apply flex min-w-0 items-center gap-2; }
+.admin-shell .admin-topbar-end { @apply shrink-0; }
+.admin-shell .admin-topbar-divider { @apply mx-1 h-4 w-px shrink-0 bg-gray-200; }
+.admin-shell .admin-sidebar-trigger { @apply h-8 w-8 border-0; }
+.admin-shell .admin-breadcrumbs { @apply gap-2 text-sm font-normal; }
+.admin-shell .admin-breadcrumbs a { @apply whitespace-nowrap text-gray-600 no-underline; }
+.admin-shell .admin-breadcrumbs a:hover { @apply text-gray-900 underline; }
+.admin-shell .admin-breadcrumbs .icon { @apply h-3.5 w-3.5 shrink-0 text-gray-500; }
+.admin-shell .admin-command { @apply h-8 min-h-0 justify-start gap-2 bg-gray-50 py-1; }
+.admin-shell .admin-command span { @apply pr-4 text-gray-600; }
+.admin-shell .admin-command kbd { @apply rounded border border-gray-200 bg-white px-1 font-mono text-xs text-gray-600; }
+.admin-shell .admin-command-search .admin-search { @apply max-w-full; }
+.admin-shell .admin-command-results { @apply mt-3 grid max-h-64 gap-0.5 overflow-auto; }
+
+.admin-shell .admin-main { @apply max-w-none px-4 pb-10 pt-4 md:px-6 md:pt-6; }
+.admin-shell .admin-heading { @apply mb-6 gap-3; }
+.admin-shell .admin-heading h1 { @apply m-0 text-2xl font-bold leading-tight tracking-tight; }
+.admin-shell .admin-heading-actions label { @apply grid gap-1 text-xs font-medium text-gray-700; }
+.admin-shell .admin-heading p { @apply mb-0 mt-1 text-sm text-gray-600; }
+.admin-shell .admin-button { @apply min-h-9 rounded-md border-gray-200 bg-white px-3 py-1.5 text-sm font-medium; }
+.admin-shell .admin-button:hover { @apply bg-gray-100; }
+.admin-shell .admin-button-primary { @apply border-main bg-main; color: theme('colors.gray.950') !important; }
+.admin-shell .admin-button-primary:hover { @apply border-green-500 bg-green-500; }
+.admin-shell .admin-button-danger { color: theme('colors.red.700') !important; }
+.admin-shell .admin-button-danger:hover { @apply bg-red-50; }
+.admin-shell .admin-icon-button:hover { @apply bg-gray-100; }
+.admin-shell .admin-field { @apply min-h-9 rounded-md border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900; }
+.admin-shell .admin-search input { @apply pl-9; }
+.admin-shell .admin-search { @apply max-w-sm; }
+.admin-shell .admin-toolbar label { @apply text-xs font-medium text-gray-700; }
+.admin-shell .admin-toolbar { @apply border-gray-200 px-4 py-3; }
+.admin-shell .admin-data-toolbar { @apply mb-4 border-0 p-0; }
+.admin-shell .admin-data-toolbar .admin-search { @apply max-w-sm; }
+.admin-shell .admin-panel { @apply rounded-xl border-gray-200 bg-white; }
+.admin-shell .admin-panel-title { @apply gap-3 px-4 py-3; }
+.admin-shell .admin-panel-title h2 { @apply text-base font-semibold; }
+.admin-shell .admin-table { @apply text-sm; }
+.admin-shell .admin-table th { @apply bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700; }
+.admin-shell .admin-table td { @apply border-gray-200 px-4 py-3; }
+.admin-shell .admin-table tr:hover td { @apply bg-gray-50; }
+.admin-shell .admin-table th:first-child { border-top-left-radius: theme('borderRadius.xl'); }
+.admin-shell .admin-table th:last-child { border-top-right-radius: theme('borderRadius.xl'); }
+.admin-shell .admin-table a:not(.admin-button) { @apply font-medium text-gray-900; }
+.admin-shell .admin-table a:not(.admin-button):hover { @apply text-green-800; }
+.admin-shell .admin-pagination { @apply px-4 py-3 text-sm; }
+.admin-shell .admin-detail-grid { @apply grid gap-4; }
+.admin-shell .admin-detail-group { @apply p-4; }
+.admin-shell .admin-status { @apply rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700; }
+.admin-shell .admin-status::before { display: none; }
+.admin-shell .admin-status.success { @apply bg-green-100 text-green-800; }
+.admin-shell .admin-status.warning { @apply bg-amber-100 text-amber-900; }
+.admin-shell .admin-status.danger { @apply bg-red-100 text-red-800; }
+.admin-shell .admin-status.info { @apply bg-blue-100 text-blue-800; }
+.admin-shell .admin-status.admin-cancelled { @apply bg-red-100 text-red-800; }
+.admin-shell .admin-notice { @apply border-green-200 bg-green-50 text-green-800; }
+.admin-shell .admin-notice.is-error { @apply border-red-200 bg-red-50 text-red-800; }
+.admin-shell .admin-field-error { @apply text-red-700; }
+.admin-shell .admin-blog-editor [aria-invalid="true"] { @apply border-red-500; }
+.admin-shell .admin-checkbox-options input { accent-color: theme('colors.main'); }
+.admin-shell .admin-segment button[aria-pressed="true"] { @apply border-main text-green-800; }
+.admin-shell .admin-dialog { @apply rounded-xl border-gray-200; }
+.admin-shell .admin-dialog::backdrop, .admin-shell .admin-scrim { @apply bg-gray-950/45; }
+.admin-shell .admin-dialog-body { @apply p-4; }
+.admin-shell .admin-form-narrow { @apply max-w-xl; }
+.admin-shell .admin-metrics { @apply rounded-xl; }
+.admin-shell .admin-metric:first-child .admin-metric-value { @apply text-gray-900; }
+
+.admin-shell .admin-summary-grid { @apply grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4; }
+.admin-shell .admin-summary-grid.admin-three { @apply md:grid-cols-3; }
+.admin-shell .admin-summary-card { @apply flex min-w-0 flex-col justify-between gap-6 p-6; }
+.admin-shell .admin-summary-card.admin-overview-card { @apply bg-gradient-to-t from-main/5 to-white shadow-sm; }
+.admin-shell .admin-summary-card.admin-compact-card { @apply justify-start gap-2 p-4; }
+.admin-shell .admin-summary-label { @apply mb-1.5 block text-sm text-gray-600; }
+.admin-shell .admin-summary-value { @apply block break-words text-2xl font-semibold leading-tight tabular-nums; }
+.admin-shell .admin-summary-note { @apply block text-sm leading-snug text-gray-600; }
+.admin-shell .admin-summary-note strong { @apply mb-1 block font-medium text-gray-900; }
+.admin-shell .admin-section-title { @apply mb-4; }
+.admin-shell .admin-section-title h2 { @apply mb-0.5 text-lg font-semibold; }
+.admin-shell .admin-section-title p { @apply m-0 text-sm text-gray-600; }
+.admin-shell .admin-report-stack { @apply grid gap-6; }
+.admin-shell .admin-chart-columns { @apply grid min-w-0 gap-4 md:grid-cols-2; }
+.admin-shell .admin-chart-card { @apply min-w-0 p-4 md:p-6; }
+.admin-shell .admin-chart-card h2 { @apply mb-1 text-sm font-medium text-gray-700; }
+.admin-shell .admin-chart-card p { @apply mb-3 text-xs text-gray-600; }
+.admin-shell .admin-chart-canvas { @apply relative h-64 min-w-0; }
+.admin-shell .admin-chart-canvas > div { @apply h-full; }
+.admin-shell .admin-chart-canvas canvas { @apply max-w-full; }
+.admin-shell .admin-chart-legend { @apply mb-0 mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 p-0 text-xs text-gray-700; }
+.admin-shell .admin-chart-legend li { @apply inline-flex items-center gap-1.5; }
+.admin-shell .admin-chart-legend span { @apply h-2.5 w-2.5 rounded-full; }
+.admin-shell .admin-booking-details { @apply mb-6 space-y-4 p-4 md:p-6; }
+.admin-shell .admin-booking-fields { @apply m-0 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2; }
+.admin-shell .admin-booking-fields dt { @apply text-sm font-normal text-gray-600; }
+.admin-shell .admin-booking-fields dd { @apply m-0 text-sm font-medium; overflow-wrap: anywhere; }
+
+@media (min-width: 768px) {
+  .admin-shell.is-collapsed .admin-brand-row { @apply h-12 px-2; }
+  .admin-shell.is-collapsed .admin-nav-group + .admin-nav-group { @apply mt-2 border-0 pt-0; }
+  .admin-shell.is-collapsed .admin-account-sidebar .admin-account { @apply justify-center p-0; }
+  .admin-shell.is-collapsed .admin-account-sidebar .admin-account-name,
+  .admin-shell.is-collapsed .admin-account-sidebar .admin-account::after { display: none; }
+}
+@media (max-width: 767px) {
+  .admin-shell .admin-sidebar { width: min(theme('spacing.72'), 88vw); }
+  .admin-shell .admin-root-crumb, .admin-shell .admin-command span, .admin-shell .admin-command kbd { display: none; }
+  .admin-shell .admin-command { @apply w-8 justify-center border-0 bg-white p-0; }
+  .admin-shell .admin-breadcrumbs { @apply gap-1; }
+  .admin-shell .admin-breadcrumbs a { @apply max-w-24 truncate; }
+}
+
+.admin-shell .admin-summary-title { @apply mb-1.5 flex min-w-0 items-start justify-between gap-2; }
+.admin-shell .admin-summary-title .admin-summary-label { @apply mb-0; }
+.admin-shell .admin-summary-icon { @apply inline-grid h-7 w-7 shrink-0 place-items-center rounded-md bg-main/10 text-green-800; }
+.admin-shell .admin-summary-icon .icon { @apply h-4 w-4; }
+.admin-shell .admin-kpi-trend { @apply mt-3 flex flex-wrap items-end justify-between gap-2; }
+.admin-shell .admin-kpi-change { @apply inline-flex min-h-6 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium tabular-nums text-gray-700; }
+.admin-shell .admin-kpi-change .icon { @apply h-3 w-3 shrink-0; }
+.admin-shell .admin-kpi-change.is-up { @apply bg-green-100 text-green-800; }
+.admin-shell .admin-kpi-change.is-down { @apply bg-amber-100 text-amber-900; }
+.admin-shell .admin-kpi-bars { @apply ml-auto flex h-6 w-14 shrink-0 items-end gap-0.5; }
+.admin-shell .admin-kpi-bars span { @apply min-w-0 flex-1 rounded-sm bg-main/75; }
+.admin-shell .admin-kpi-bars span:last-child { @apply bg-green-700; }
+.admin-shell .admin-kpi-bars span.is-zero { @apply bg-gray-200; }
+.admin-shell .admin-dashboard-content .admin-summary-note a { @apply decoration-gray-300 underline-offset-2; }
+.admin-shell .admin-dashboard-content .admin-summary-note a:hover { @apply text-green-800 decoration-green-600; }
+.admin-shell .admin-recent-toolbar { @apply flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-2 text-xs text-gray-600; }
+.admin-shell .admin-recent-filters { @apply inline-flex flex-wrap gap-0.5 rounded-lg bg-gray-100 p-1; }
+.admin-shell .admin-recent-filters button { @apply rounded-md px-2 py-1 text-xs font-medium text-gray-700; }
+.admin-shell .admin-recent-filters button:hover { @apply text-gray-900; }
+.admin-shell .admin-recent-filters button[aria-pressed="true"] { @apply bg-white text-green-900 shadow-sm; }
+.admin-shell .admin-chart-toggle { @apply inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-1 text-xs; }
+.admin-shell .admin-chart-toggle:hover { @apply bg-gray-50; }
+.admin-shell .admin-chart-toggle[aria-pressed="false"] { @apply bg-gray-100 text-gray-600 line-through; }
+.admin-shell .admin-chart-toggle[aria-pressed="false"] span { @apply opacity-50; }
+.admin-shell .admin-chart-no-match { @apply grid place-items-center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-shell .admin-refresh-icon { @apply animate-spin; }
+  .admin-shell .admin-dashboard-content > * { animation: admin-overview-enter .24s ease-out both; }
+  .admin-shell .admin-dashboard-content > :nth-child(2) { animation-delay: 45ms; }
+  .admin-shell .admin-dashboard-content > :nth-child(3) { animation-delay: 90ms; }
+}
+@keyframes admin-overview-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card) {
+  @apply relative isolate overflow-hidden rounded-2xl shadow-sm;
+  --report-accent: theme('colors.main');
+  background: linear-gradient(145deg, theme('colors.white') 35%, color-mix(in srgb, var(--report-accent) 8%, white));
+  border-color: color-mix(in srgb, var(--report-accent) 22%, theme('colors.gray.200'));
+}
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) .admin-summary-grid > :nth-child(2),
+.admin-shell .admin-analytics-content .admin-chart-columns > :first-child {
+  --report-accent: theme('colors.secondary');
+}
+.admin-shell .admin-dashboard-content .admin-summary-grid > :nth-child(3) {
+  --report-accent: theme('colors.green.600');
+}
+.admin-shell .admin-dashboard-content .admin-summary-grid > :nth-child(4),
+.admin-shell .admin-dashboard-content .admin-summary-grid.admin-three > :nth-child(3),
+.admin-shell .admin-analytics-content .admin-summary-grid > :nth-child(3),
+.admin-shell .admin-analytics-content .admin-chart-columns > :nth-child(2) {
+  --report-accent: theme('colors.blue.500');
+}
+
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card)::before,
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card)::after {
+  content: '';
+  @apply pointer-events-none absolute -z-10;
+}
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card)::before {
+  @apply h-40 w-40 border;
+  top: -5.75rem;
+  right: -3.3rem;
+  border-radius: theme('borderRadius.3xl');
+  border-color: color-mix(in srgb, var(--report-accent) 25%, transparent);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--report-accent) 5%, transparent) 20%, color-mix(in srgb, var(--report-accent) 38%, transparent) 54%, color-mix(in srgb, var(--report-accent) 10%, transparent) 80%);
+  background-size: 200% 200%;
+  background-position: 55% 45%;
+  box-shadow: 0 0 0 .65rem color-mix(in srgb, var(--report-accent) 9%, transparent);
+  transform: rotate(-26deg);
+}
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card)::after {
+  @apply bottom-0 left-6 h-1 w-12 rounded-t-full;
+  background: color-mix(in srgb, var(--report-accent) 70%, white);
+}
+.admin-shell .admin-analytics-content .admin-chart-card::before {
+  @apply h-36 w-56;
+  top: -7.3rem;
+}
+
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) .admin-summary-icon {
+  @apply h-8 w-8 rounded-lg border border-white/80 text-gray-800;
+  background: color-mix(in srgb, var(--report-accent) 21%, white);
+}
+.admin-shell :is(.admin-dashboard-content, .admin-analytics-content) .admin-summary-value {
+  @apply tracking-tight;
+}
+.admin-shell .admin-analytics-content .admin-chart-card h2 {
+  @apply text-base font-semibold text-gray-900;
+}
+.admin-shell .admin-dashboard-content > .admin-panel {
+  @apply rounded-2xl shadow-sm;
+}
+
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child {
+  @apply border-green-800;
+  background: linear-gradient(132deg, theme('colors.green.950'), theme('colors.green.900') 46%, theme('colors.green.700'));
+  background-size: 160% 160%;
+  background-position: 45% 45%;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child::before {
+  --report-accent: theme('colors.green.200');
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child::after {
+  @apply bg-green-300;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child :is(.admin-summary-value, .admin-summary-note strong) {
+  @apply text-white;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child :is(.admin-summary-label, .admin-summary-note) {
+  @apply text-green-100;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child .admin-summary-icon {
+  @apply border-white/25 bg-white/20 text-white;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child .admin-kpi-bars span {
+  @apply bg-green-300;
+}
+.admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child .admin-kpi-bars span.is-zero {
+  @apply bg-white/30;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card) {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card)::before {
+    animation: admin-card-color 2.9s ease-in-out both;
+    transition: transform .45s ease;
+  }
+  .admin-shell .admin-dashboard-content > .admin-summary-grid > :first-child {
+    animation: admin-card-color 3.3s ease-in-out both;
+  }
+  .admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card):focus-within {
+    @apply -translate-y-0.5 shadow-md;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card):hover {
+    @apply -translate-y-0.5 shadow-md;
+    border-color: color-mix(in srgb, var(--report-accent) 55%, theme('colors.gray.200'));
+  }
+  .admin-shell :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card):hover::before {
+    transform: translate(-.5rem, .3rem) rotate(-19deg);
+  }
+}
+@keyframes admin-card-color {
+  0% { background-position: 0% 25%; }
+  55% { background-position: 100% 75%; }
+  100% { background-position: 55% 45%; }
+}
+
+.admin-shell {
+  --admin-feature-accent: theme('colors.main');
+}
+.admin-shell [data-admin-accent="amber"] {
+  --admin-feature-accent: theme('colors.secondary');
+}
+.admin-shell [data-admin-accent="blue"] {
+  --admin-feature-accent: theme('colors.blue.500');
+}
+
+.admin-shell .admin-sidebar {
+  @apply isolate border-green-900 bg-green-950;
+  background-image: linear-gradient(155deg, theme('colors.green.950') 20%, theme('colors.green.900') 56%, theme('colors.green.950') 91%);
+  background-size: 160% 165%;
+  background-position: 55% 45%;
+}
+.admin-shell .admin-sidebar .admin-brand-row {
+  @apply relative isolate border-b border-white/10;
+}
+.admin-shell .admin-sidebar .admin-brand-row::before {
+  content: '';
+  @apply pointer-events-none absolute inset-0 -z-10;
+  background: linear-gradient(110deg, transparent 28%, theme('colors.white' / 12%) 74%, theme('colors.main' / 18%));
+  background-size: 170% 170%;
+  background-position: 55% 45%;
+  clip-path: polygon(57% 0, 100% 0, 100% 100%, 79% 100%);
+}
+.admin-shell .admin-sidebar .admin-brand {
+  color: theme('colors.white') !important;
+}
+.admin-shell .admin-sidebar .admin-brand small { @apply text-green-100; }
+.admin-shell .admin-sidebar .admin-brand-mark { @apply border border-white/50 bg-white; }
+.admin-shell .admin-sidebar .admin-mobile-close { @apply border-white/20 bg-white/10 text-white; }
+.admin-shell .admin-sidebar .admin-mobile-close:hover { @apply bg-white/20; }
+.admin-shell .admin-sidebar .admin-navigation { @apply pt-3; }
+.admin-shell .admin-sidebar .admin-nav-label { @apply text-green-200/80; }
+.admin-shell .admin-sidebar .admin-nav-link {
+  @apply relative isolate rounded-lg;
+  color: theme('colors.green.50') !important;
+}
+.admin-shell .admin-sidebar .admin-nav-link .icon { @apply text-green-100/80; }
+.admin-shell .admin-sidebar .admin-nav-link:hover { @apply bg-white/10; }
+.admin-shell .admin-sidebar .admin-nav-link:focus-visible,
+.admin-shell .admin-sidebar .admin-brand:focus-visible,
+.admin-shell .admin-sidebar :is(.admin-account, .admin-mobile-close):focus-visible {
+  outline-color: theme('colors.green.200');
+}
+.admin-shell .admin-sidebar .admin-nav-link.is-active {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--admin-feature-accent) 27%, transparent), theme('colors.white' / 8%) 85%);
+  background-size: 150% 150%;
+  background-position: 55% 45%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--admin-feature-accent) 34%, transparent);
+  color: theme('colors.white') !important;
+}
+.admin-shell .admin-sidebar .admin-nav-link.is-active .icon { color: color-mix(in srgb, var(--admin-feature-accent) 28%, theme('colors.white')); }
+.admin-shell .admin-sidebar .admin-nav-link.is-active::before {
+  content: '';
+  @apply pointer-events-none absolute inset-y-2 left-0 w-0.5 rounded-full;
+  background: color-mix(in srgb, var(--admin-feature-accent) 55%, theme('colors.white'));
+}
+.admin-shell .admin-sidebar .admin-sidebar-footer { @apply border-t border-white/10; }
+.admin-shell .admin-sidebar .admin-account-sidebar .admin-account {
+  @apply rounded-lg border border-white/10 bg-white/5 text-white;
+}
+.admin-shell .admin-sidebar .admin-account-sidebar .admin-account:hover { @apply bg-white/10; }
+.admin-shell .admin-sidebar .admin-account-sidebar .admin-account-name small { @apply text-green-100; }
+@media (min-width: 768px) {
+  .admin-shell.is-collapsed .admin-sidebar .admin-account-sidebar .admin-account { @apply min-h-8 border-0; }
+  .admin-shell.is-collapsed .admin-sidebar .admin-nav-group + .admin-nav-group { border-top-color: theme('colors.white' / 12%); }
+}
+
+.admin-shell .admin-topbar {
+  border-bottom: 1px solid color-mix(in srgb, var(--admin-feature-accent) 15%, theme('colors.gray.200'));
+}
+.admin-shell .admin-main .admin-heading {
+  @apply relative isolate overflow-hidden rounded-2xl border px-4 py-3 shadow-sm sm:px-5 md:py-4;
+  border-color: color-mix(in srgb, var(--admin-feature-accent) 24%, theme('colors.gray.200'));
+  background: linear-gradient(125deg, theme('colors.white') 38%, color-mix(in srgb, var(--admin-feature-accent) 9%, theme('colors.white')));
+}
+.admin-shell .admin-main .admin-heading::before {
+  content: '';
+  @apply pointer-events-none absolute -z-10 border;
+  top: -5.5rem;
+  right: -1.5rem;
+  width: 13rem;
+  height: 9rem;
+  border-radius: theme('borderRadius.3xl');
+  border-color: color-mix(in srgb, var(--admin-feature-accent) 25%, transparent);
+  background: linear-gradient(135deg, transparent 24%, color-mix(in srgb, var(--admin-feature-accent) 25%, transparent) 52%, color-mix(in srgb, var(--admin-feature-accent) 11%, transparent) 80%);
+  background-size: 200% 200%;
+  background-position: 55% 45%;
+  box-shadow: 0 0 0 .55rem color-mix(in srgb, var(--admin-feature-accent) 7%, transparent);
+  transform: rotate(-24deg);
+}
+.admin-shell .admin-main .admin-heading h1 { @apply break-words; }
+.admin-shell .admin-main .admin-heading > div { @apply min-w-0; }
+
+.admin-shell .admin-main .admin-panel {
+  @apply rounded-2xl shadow-sm;
+  border-color: color-mix(in srgb, var(--admin-feature-accent) 17%, theme('colors.gray.200'));
+}
+.admin-shell .admin-main :is(.admin-panel-title, .admin-segment, .admin-toolbar:not(.admin-data-toolbar)) {
+  border-color: color-mix(in srgb, var(--admin-feature-accent) 17%, theme('colors.gray.200'));
+}
+.admin-shell .admin-main .admin-panel-title {
+  @apply rounded-t-2xl;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--admin-feature-accent) 9%, theme('colors.white')), theme('colors.white') 68%);
+}
+.admin-shell .admin-main .admin-table thead tr {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--admin-feature-accent) 13%, theme('colors.gray.50')), theme('colors.gray.50') 85%);
+}
+.admin-shell .admin-main .admin-panel > .admin-table-wrap:first-child { @apply rounded-t-2xl; }
+.admin-shell .admin-main .admin-table th { @apply bg-transparent; }
+.admin-shell .admin-main .admin-table tbody tr:focus-within td,
+.admin-shell .admin-main .admin-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--admin-feature-accent) 8%, theme('colors.white'));
+}
+
+.admin-shell .admin-main :is(.admin-detail-group, .admin-booking-details, .admin-form.admin-panel, .admin-blog-editor .admin-panel, .admin-payment-payload, .admin-metrics, .admin-summary-card.admin-compact-card) {
+  @apply relative isolate;
+  background-image: linear-gradient(145deg, theme('colors.white') 48%, color-mix(in srgb, var(--admin-feature-accent) 6%, theme('colors.white')));
+}
+.admin-shell .admin-main :is(.admin-detail-group, .admin-booking-details, .admin-form.admin-panel, .admin-blog-editor .admin-panel, .admin-payment-payload, .admin-metrics, .admin-summary-card.admin-compact-card)::after {
+  content: '';
+  @apply pointer-events-none absolute right-5 top-0 h-0.5 w-12 rounded-b-full;
+  background: color-mix(in srgb, var(--admin-feature-accent) 68%, theme('colors.white'));
+}
+.admin-shell .admin-main .admin-analytics-content .admin-summary-card.admin-compact-card::after {
+  @apply bottom-0 left-6 right-auto top-auto h-1 rounded-b-none rounded-t-full;
+  background: color-mix(in srgb, var(--report-accent) 70%, theme('colors.white'));
+}
+.admin-shell .admin-main .admin-analytics-content .admin-summary-card.admin-compact-card {
+  background-image: linear-gradient(145deg, theme('colors.white') 35%, color-mix(in srgb, var(--report-accent) 8%, theme('colors.white')));
+  border-color: color-mix(in srgb, var(--report-accent) 22%, theme('colors.gray.200'));
+}
+.admin-shell .admin-main :is(.admin-dashboard-content, .admin-analytics-content) :is(.admin-summary-card, .admin-chart-card) {
+  border-color: color-mix(in srgb, var(--report-accent) 22%, theme('colors.gray.200'));
+}
+.admin-shell .admin-main .admin-dashboard-content > .admin-summary-grid > :first-child {
+  border-color: theme('colors.green.800');
+}
+
+.admin-shell .admin-main .admin-form .admin-form-actions { @apply border-gray-200; }
+.admin-shell .admin-main .admin-field:focus {
+  border-color: color-mix(in srgb, var(--admin-feature-accent) 55%, theme('colors.gray.400'));
+}
+.admin-shell .admin-dialog .admin-panel-title {
+  @apply rounded-t-xl;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--admin-feature-accent) 13%, theme('colors.white')), theme('colors.white') 77%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-shell .admin-sidebar,
+  .admin-shell .admin-sidebar .admin-brand-row::before,
+  .admin-shell .admin-main .admin-heading::before {
+    animation: admin-card-color 2.75s ease-in-out both;
+  }
+  .admin-shell .admin-sidebar .admin-nav-link.is-active {
+    animation: admin-card-color .7s ease-out both;
+  }
+  .admin-shell .admin-sidebar .admin-nav-link.is-active::before {
+    animation: admin-nav-indicator .24s ease-out both;
+  }
+  .admin-shell .admin-sidebar .admin-nav-link {
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .admin-shell .admin-main :is(.admin-field, .admin-button),
+  .admin-shell .admin-main .admin-table td {
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .admin-shell .admin-sidebar .admin-nav-link:not(.is-active):focus-visible { @apply bg-white/10; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .admin-shell:not(.is-collapsed) .admin-sidebar .admin-nav-link:hover { @apply translate-x-0.5; }
+}
+@keyframes admin-nav-indicator {
+  from { transform: scaleY(.35); opacity: .45; }
+  to { transform: scaleY(1); opacity: 1; }
+}

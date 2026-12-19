@@ -1,8 +1,12 @@
 import { type } from "os";
-import { BelongsTo, Column, DataType, ForeignKey, Table, Model, PrimaryKey } from "sequelize-typescript";
+import { BelongsTo, BelongsToMany,Column, DataType, ForeignKey, Table, Model, PrimaryKey } from "sequelize-typescript";
 import { User} from "../UserModel/user.model";
+import type { BelongsToManySetAssociationsMixin } from 'sequelize';
 
-
+import { Categories } from './categories.model';
+import { Tags } from './tags.model';
+import { PostCategories } from './blog_categories.model';
+import { PostTags } from './blog_tags.model';
 
 
 
@@ -80,7 +84,16 @@ export class Blog extends Model<Blog> {
         allowNull: true,
         type: DataType.DATE,
     })
-    published_at: Date;
+    published_at: Date | null;
+
+    @BelongsToMany  (() => Categories, () => PostCategories, 'post_id', 'category_id')
+    categories: Categories[];
+    declare setCategories: BelongsToManySetAssociationsMixin<Categories, number>;
+
+
+    @BelongsToMany(() => Tags, () => PostTags, 'post_id', 'tag_id')
+    tags: Tags[];
+    declare setTags: BelongsToManySetAssociationsMixin<Tags, number>;
 
   
     

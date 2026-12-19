@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TripHeaven specialist result",
+  "type": "object",
+  "required": ["schemaVersion", "jobId", "taskId", "specialistType", "status", "candidates", "sources", "warnings", "errors", "retrievedAt", "executionDuration"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "jobId": { "type": "string", "format": "uuid" },
+    "taskId": { "type": "string" },
+    "specialistType": { "enum": ["supervisor", "discovery", "flight", "hotel", "destination", "food", "transport", "activity", "planner", "quality", "optimizer", "validation"] },
+    "status": { "enum": ["SUCCESS", "PARTIAL", "FAILED", "SKIPPED"] },
+    "candidates": {
+      "type": "array", "maxItems": 16,
+      "items": { "allOf": [{ "$ref": "#/$defs/source" }, { "$ref": "#/$defs/candidate" }] }
+    },
+    "sources": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/source" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "errors": { "type": "array", "items": { "type": "string" } },
+    "retrievedAt": { "type": "string", "format": "date-time" },
+    "executionDuration": { "type": "integer", "minimum": 0 },
+    "quality": {
+      "type": "object",
+      "required": ["passed", "errors", "warnings", "repairable", "missingData", "validationSummary"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "repairable": { "type": "boolean" },
+        "missingData": { "type": "array", "items": { "type": "string" } },
+        "validationSummary": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "required": ["name", "task"],
+      "properties": {
+        "name": { "type": "string" },
+        "task": { "enum": ["flight", "hotel", "destination", "food", "transport", "activity"] },
+        "destinationId": { "type": "integer", "minimum": 1 },
+        "address": { "type": "string" },
+        "area": { "type": "string" },
+        "openingHours": { "type": "object", "additionalProperties": { "type": "string" } },
+        "flight": {
+          "type": "object",
+          "required": ["type", "segments"],
+          "properties": {
+            "type": { "enum": ["ONE_WAY", "ROUND_TRIP"] },
+            "segments": { "type": "array", "items": { "$ref": "#/$defs/flightSegment" } },
+            "returnSegments": { "type": "array", "items": { "$ref": "#/$defs/flightSegment" } }
+          }
+        },
+        "stay": {
+          "type": "object",
+          "required": ["nights", "rooms", "checkIn", "checkOut"],
+          "properties": {
+            "nights": { "type": "integer", "minimum": 1 },
+            "rooms": { "type": "integer", "minimum": 1 },
+            "checkIn": { "type": "string", "format": "date" },
+            "checkOut": { "type": "string", "format": "date" },
+            "nightly": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "flightSegment": {
+      "type": "object",
+      "required": ["number", "from", "to", "departure", "arrival"],
+      "properties": {
+        "number": { "type": "string" },
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "departure": { "type": "string" },
+        "arrival": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["ref", "source", "retrievedAt"],
+      "properties": {
+        "ref": { "type": "string" },
+        "source": { "enum": ["TripHeaven", "SerpApi", "Google Routes", "Demo"] },
+        "providerId": { "type": "string" },
+        "offerId": { "type": "string" },
+        "url": { "type": "string" },
+        "retrievedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "refreshAfter": { "type": "string", "format": "date-time" },
+        "dataStatus": { "enum": ["LIVE_QUOTE", "ESTIMATED", "UNAVAILABLE", "DEMO"] },
+        "cost": {
+          "type": "object",
+          "required": ["unit", "basis", "currency", "status"],
+          "properties": {
+            "unit": { "type": "integer", "minimum": 0 },
+            "basis": { "enum": ["PER_PERSON", "PER_ROOM", "PER_NIGHT", "PER_GROUP", "PER_SERVICE"] },
+            "currency": { "const": "VND" },
+            "status": { "enum": ["LIVE_QUOTE", "ESTIMATED", "DEMO"] },
+            "fees": { "enum": ["INCLUDED", "UNKNOWN"] }
+          }
+        }
+      }
+    }
+  }
+}

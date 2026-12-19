@@ -1,0 +1,164 @@
+{
+  "id": "TripHeaven_Budget_Optimizer",
+  "name": "TH_PLAN_02_Budget_Optimizer",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "jobId",
+              "type": "string"
+            },
+            {
+              "name": "attempt",
+              "type": "number"
+            },
+            {
+              "name": "callbackToken",
+              "type": "string"
+            },
+            {
+              "name": "executionId",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "5d827666cb928e41b548bada56c61c26",
+      "name": "Accept orchestrator task",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(e.jobId) || !Number.isInteger(e.attempt) || e.attempt < 1 || e.attempt > 5 ||\n    typeof e.executionId !== 'string' || !e.executionId || e.executionId.length > 64 || !/^[a-f0-9]{64}$/.test(e.callbackToken)) {\n  throw new Error('INVALID_SPECIALIST_INPUT');\n}\nreturn [{json: { jobId: e.jobId, attempt: e.attempt, executionId: e.executionId, callbackToken: e.callbackToken }}];"
+      },
+      "id": "5f43b2bc82d4f742afc2ba87d1cc0f24",
+      "name": "Validate task envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        235,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://host.docker.internal:3000/internal/ai-tours/jobs/\" + $json.jobId + \"/step\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-TripHeaven-Job-Token",
+              "value": "={{ $json.callbackToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ attempt: $json.attempt, executionId: $json.executionId, step: \"optimizer\", event: { schemaVersion: 1, eventId: $json.executionId + ':' + $json.attempt + ':optimizer', jobId: $json.jobId, taskId: $json.jobId + ':optimizer', executionId: $json.executionId, stage: 'optimizer', taskType: 'optimizer', status: 'RUNNING', messageCode: 'STEP_STARTED', occurredAt: $now.toISO(), attempt: $json.attempt, sequenceNumber: 12 } }) }}",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "24eda9711c86e658e09ebd28c1e4fe28",
+      "name": "Invoke TripHeaven",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const reply = $input.first().json;\nconst response = reply.data ?? reply;\nconst result = response.result;\nif (!response.acknowledged || !result || result.schemaVersion !== 1 || result.jobId !== $('Validate task envelope').first().json.jobId ||\n  result.taskId !== result.jobId + ':optimizer' || result.specialistType !== 'optimizer' ||\n  !['SUCCESS','PARTIAL','FAILED','SKIPPED'].includes(result.status) ||\n  !Array.isArray(result.candidates) || !Array.isArray(result.sources) || !Array.isArray(result.warnings) || !Array.isArray(result.errors)) {\n  throw new Error('INVALID_SPECIALIST_RESULT');\n}\nreturn [{json: result ?? { acknowledged: true }}];"
+      },
+      "id": "900908520f2c51d3c6ed4f01e41c3834",
+      "name": "Verify task result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        705,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Nhiệm vụ\nThử phương án có giá tốt hơn trong số vòng giới hạn.\n\n**Input:** job, lần chạy, mã thực thi. **Output:** kết quả có phiên bản.\n\n**Phụ thuộc:** NestJS và token ký theo job. Credential provider nằm ở backend. Lỗi provider trả kết quả từng phần, lỗi giao tiếp về workflow lỗi.",
+        "width": 945,
+        "height": 380,
+        "color": 4
+      },
+      "id": "1c6a423d484cb0a5df1f56f3a64954ba",
+      "name": "Nhiệm vụ",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -45,
+        -105
+      ]
+    }
+  ],
+  "connections": {
+    "Accept orchestrator task": {
+      "main": [
+        [
+          {
+            "node": "Validate task envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate task envelope": {
+      "main": [
+        [
+          {
+            "node": "Invoke TripHeaven",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoke TripHeaven": {
+      "main": [
+        [
+          {
+            "node": "Verify task result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "id": "d6cc5067d689c989",
+      "name": "TH · Planning & Optimization"
+    }
+  ]
+}

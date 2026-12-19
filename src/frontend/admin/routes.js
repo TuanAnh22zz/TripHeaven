@@ -1,0 +1,27 @@
+import { lazy } from 'react'
+
+export default [
+  { path: '/analytics', name: 'Phân tích', element: lazy(() => import('./views/dashboard/Analytics')) },
+  { path: '/departures', name: 'Lịch khởi hành', element: lazy(() => import('./views/booking/DepartureSchedule')) },
+  { path: '/dashboard', name: 'Tổng quan', element: lazy(() => import('./views/dashboard/Dashboard')) },
+  { path: '/manage-tours', name: 'Tour', element: lazy(() => import('./views/tour/TourList')) },
+  { path: '/tours/add', name: 'Thêm tour', element: lazy(() => import('./views/tour/TourForm')) },
+  { path: '/tours/update/:id', name: 'Chỉnh sửa tour', element: lazy(() => import('./views/tour/TourForm')) },
+  { path: '/tours/:id', name: 'Chi tiết tour', element: lazy(() => import('./views/tour/TourDetail')) },
+  { path: '/manage-destinations', name: 'Điểm đến', element: lazy(() => import('./views/destinations/DestinationList')) },
+  { path: '/destinations/add', name: 'Thêm điểm đến', element: lazy(() => import('./views/destinations/DestinationForm')) },
+  { path: '/destinations/:id', name: 'Chi tiết điểm đến', element: lazy(() => import('./views/destinations/DestinationDetail')) },
+  { path: '/destinations/update/:id', name: 'Chỉnh sửa điểm đến', element: lazy(() => import('./views/destinations/DestinationForm')) },
+  { path: '/manage-tour-types', name: 'Loại tour', element: lazy(() => import('./views/tourtype/TourTypeList')) },
+  { path: '/tour-types/add', name: 'Thêm loại tour', element: lazy(() => import('./views/tourtype/TourTypeForm')) },
+  { path: '/tour-types/update/:id', name: 'Chỉnh sửa loại tour', element: lazy(() => import('./views/tourtype/TourTypeForm')) },
+  { path: '/manage-bookings/*', name: 'Đặt tour', element: lazy(() => import('./views/booking/BookingManagement')) },
+  { path: '/manage-ai-quotes', name: 'Báo giá tour AI', element: lazy(() => import('./views/booking/AiTourQuotes')) },
+  { path: '/manage-payments/*', name: 'Thanh toán PayOS', element: lazy(() => import('./views/payment/PaymentManagement')) },
+  { path: '/manage-users/*', name: 'Khách hàng', element: lazy(() => import('./views/user/UserManagement')) },
+  { path: '/manage-blogs', name: 'Bài viết', element: lazy(() => import('./views/blog/BlogList')) },
+  { path: '/blogs/add', name: 'Thêm bài viết', element: lazy(() => import('./views/blog/BlogForm')) },
+  { path: '/blogs/update/:id', name: 'Chỉnh sửa bài viết', element: lazy(() => import('./views/blog/BlogForm')) },
+  { path: '/manage-blog-taxonomy', name: 'Danh mục và thẻ', element: lazy(() => import('./views/blog/BlogTaxonomyManager')) },
+  { path: '/manage-knowledge', name: 'Dữ liệu tri thức', element: lazy(() => import('./views/knowledge/KnowledgeManagement')) },
+]

@@ -1,387 +1,242 @@
-import { memo, FC, JSX } from "react";
-import LayoutContainer from "../All/LayoutContainer";
-//@ts-ignore
-import DemoImage from '../../assets/images/ListDestinations/4.jpg'
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {faCircleCheck, faCircleXmark, faLocationDot, faMap, 
-faCirclePlus,faHotel, faBus, faMountain, faCloudSunRain, faUtensils, faLanguage, faClock, faWifi, faChild, faPerson, faHeart, faCalendarDays, faFontAwesome} from '@fortawesome/free-solid-svg-icons'
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faHotel, faCalendarDays, faMap, faCloudSunRain, faHeart,
+  faUtensils, faLanguage, faClock, faWifi, faChild, faPerson,
+  faCircleCheck, faCircleXmark, faLocationDot
+} from '@fortawesome/free-solid-svg-icons';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 import { Pagination, Navigation } from 'swiper/modules';
-
-const HotelIcon =   <FontAwesomeIcon icon={faHotel} style={{color: '#4CAF50'}} />
-const CalendarDaysIcon = <FontAwesomeIcon icon={faCalendarDays} style={{color: '#4CAF50'}}/>
-const MapIcon = <FontAwesomeIcon icon={faMap} style={{color: '#4CAF50'}} />
-const CloudSunRain =  <FontAwesomeIcon icon={faCloudSunRain}  style={{color: '#4CAF50'}}/>
-const HeartIcon =  <FontAwesomeIcon icon={faHeart} style={{color: '#4CAF50'}}/>
-const UtensilsIcon =<FontAwesomeIcon icon={faUtensils}  style={{color: '#4CAF50'}}/>
-const LanguageIcon  =<FontAwesomeIcon icon={faLanguage} style={{color: '#4CAF50'}}/>
-const ClockIcon = <FontAwesomeIcon icon={faFontAwesome} style={{color: '#4CAF50'}}/>
-const WifiIcon =  <FontAwesomeIcon icon={faWifi} style={{color: '#4CAF50'}} />
-const ChildIcon = <FontAwesomeIcon icon={faChild} style={{color: '#4CAF50'}}/>
-const PersonIcon = <FontAwesomeIcon icon={faPerson} style={{color: '#4CAF50'}}/>
+import tourService from '../../services/tour.service';
+import { Tour } from '../../types/tour.types';
+// @ts-ignore
+import LayoutContainer from '../All/LayoutContainer';
+import { TourImage } from 'src/frontend/types/tour-image.types';
+import { Itinerary } from 'src/frontend/types/itinerary.types';
+import { PriceOption } from 'src/frontend/types/price-option.types'; 
+import { getDiscountedPrice, normalizeDiscountPercent } from '../../utils/price';
+import PopupBooking from '../Popup/PopupBooking'; 
+const PopupBookingComponent = PopupBooking as React.FC<any>; 
 
 
-
-export interface SidebarProps { 
-    id: number,
-    title: string,
-    text: string, 
-    icon: JSX.Element
+interface TourWithPriceOptions extends Tour {
+  price_options?: PriceOption[];
 }
 
-const InfoSidebar: SidebarProps[] = [
-    {
-        id: 1,
-        title: 'Chỗ ở',
-        text: '4 Stars Hotel',
-        icon: HotelIcon
-    },
-    {
-        id: 2,
-        title: 'Thời gian',
-        text: '4 Ngày - 3 Đêm',
-        icon: CalendarDaysIcon
-    },
-    {
-        id: 3,
-        title: 'Lịch trình',
-        text: '5,416 metres',
-        icon: MapIcon
-    }, 
-    {
-        id: 4,
-        title: 'Mùa tốt nhất',
-        text: 'Feb, Mar, Apr & May',
-        icon: CloudSunRain
-    },
-    {
-        id: 5,
-        title: 'Chuyến đi sẵn có',
-        text: 'Available',
-        icon: HeartIcon
-    },
-    {
-        id: 6,
-        title: 'Bữa ăn',
-        text: 'All meals during the trip',
-        icon: UtensilsIcon
-    },
-    {
-        id: 7,
-        title: 'Ngôn ngữ',
-        text: 'English, Spanish, French, Chinese',
-        icon: LanguageIcon
-    },
-    {
-        id: 8,
-        title: 'Loại tour',
-        text: '5-8 Hours',
-        icon: ClockIcon
-    },
-    {
-        id: 9,
-        title: 'Wifi',
-        text: 'Available',
-        icon: WifiIcon
-    },
-    {
-        id: 10,
-        title: 'Tuổi nhỏ nhất',
-        text: '12',
-        icon: ChildIcon
-    },
-    {
-        id: 11,
-        title: 'Tuổi lớn nhất',
-        text: '65',
-        icon: PersonIcon
-    },
-
-   
-    
 
 
 
+const icons = {
+  hotel: <FontAwesomeIcon icon={faHotel} style={{ color: '#4CAF50' }} />,
+  calendar: <FontAwesomeIcon icon={faCalendarDays} style={{ color: '#4CAF50' }} />,
+  map: <FontAwesomeIcon icon={faMap} style={{ color: '#4CAF50' }} />,
+  season: <FontAwesomeIcon icon={faCloudSunRain} style={{ color: '#4CAF50' }} />,
+  heart: <FontAwesomeIcon icon={faHeart} style={{ color: '#4CAF50' }} />,
+  meal: <FontAwesomeIcon icon={faUtensils} style={{ color: '#4CAF50' }} />,
+  clock: <FontAwesomeIcon icon={faClock} style={{ color: '#4CAF50' }} />,
+};
 
-]
+const TourDetail: React.FC =  () => {
+  const { id } = useParams<{ id: string }>();
+  const [tour, setTour] = useState<TourWithPriceOptions | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showBookingPopup, setShowBookingPopup] = useState(false);
 
-interface RenderSidebarProps {
-    sidebar: SidebarProps
-}
+  useEffect(() => {
+    const fetchTour = async () => {
+      if (!id) return;
+      try {
+        {
+        setLoading(true);
+        const data = await tourService.getTourById(id); 
+        setTour(data);
+      } }catch (err) {
+        console.error('Lỗi tải tour:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchTour();
+  }, [id]);
 
-const RenderSidebar: FC<RenderSidebarProps> = ({sidebar}) => (
-    <li className="space-y-2">
-        <div className="flex flex-wrap">
-            <div className="w-fit">
-                {sidebar.icon}
-            </div>
-            <div className="w-fit pl-[8px]">
-                <label htmlFor="" className="text-[13px] text-[#06162666]">{sidebar.title}</label>
-            </div>
-        </div>
-        <div>
-            <span className="text-[15px] text-[#505050]">{sidebar.text}</span>
-        </div>
-    </li>
-)
-
-
-
-
-function Overview () {
+  if (loading) {
     return (
-        <div>
-        <LayoutContainer className="!px-[10px]">
-            <div className="flex flex-wrap">
-                <div className="w-3/5 space-y-[80px]">
-                    {/* Phần title */}
-                    <div className="flex flex-wrap">
-                        <div className="w-3/4">
-                            <h1 className="text-[32px]">Everest Base Camp Trek: See the Majestic Mt. Everest</h1>
-                        </div>
-                        <div className="w-1/4 flex text-center justify-end drop-shadow-lg">
-                            <div className="">
-                                <div className="grid grid-rows-2">
-                                    <div className="bg-main px-[30px] rounded-t-md">
-                                        <span className="text-[32px] text-white">4</span>
-                                    </div>
-                                    <div className="bg-white flex justify-center items-center rounded-b-md">
-                                        <span className="">Ngày</span>
-                                    </div>
-                                </div>
-                            </div>
-                           
-                        </div>
-                    </div>
-                    {/* Phần slider */}
-                    <div className="flex flex-wrap">
-                        <div className=" w-full
-                            
-                            [&_.swiper-button-prev]:text-white
-                            [&_.swiper-button-next]:text-white
-                            [&_.swiper-pagination-bullet-active]:bg-white
-                            [&_.swiper-button-prev::after]:text-2xl
-                            [&_.swiper-button-next::after]:text-2xl
+      <LayoutContainer>
+        <div className="text-center py-32 text-2xl font-bold">Đang tải tour...</div>
+      </LayoutContainer>
+    );
+  }
+
+  if (!tour) {
+    return (
+      <LayoutContainer>
+        <div className="text-center py-32 text-2xl text-red-600">Không tìm thấy tour!</div>
+      </LayoutContainer>
+    );
+  }
+
+  const priceOptions = tour.price_options || [];
+  
+  let adultPrice = priceOptions.find(opt => opt.option_name.toLowerCase().includes('người lớn') || opt.option_name.toLowerCase().includes('adult'));
+  
+ 
+  if (!adultPrice && tour.price) {
+      adultPrice = { price_option_id: 0, option_name: 'Người lớn', price: tour.price, tour_id: tour.tour_id };
+  } else if (!adultPrice && priceOptions.length > 0) {
+     
+      adultPrice = priceOptions[0];
+  }
+
+  
+  const childPrice = priceOptions.find(opt => opt.option_name.toLowerCase().includes('trẻ em') || opt.option_name.toLowerCase().includes('child'));
+
+  
+  const otherPrices = priceOptions.filter(opt => opt !== adultPrice && opt !== childPrice && (adultPrice === priceOptions[0] ? opt !== priceOptions[0] : true));
+
+  const priceDisplayList: PriceOption[] = [];
+  if (adultPrice && Number(adultPrice.price) > 0) priceDisplayList.push(adultPrice);
+  if (childPrice && Number(childPrice.price) > 0 && childPrice !== adultPrice) priceDisplayList.push(childPrice);
+  priceDisplayList.push(...otherPrices);
+
+
+  const sidebarItems = [
+    { title: 'Chỗ ở', text: tour.accommodation || 'Không có thông tin', icon: icons.hotel },
+    { title: 'Thời gian', text: `${tour.duration_days} Ngày`, icon: icons.calendar },
+    { title: 'Lịch trình', text: tour.journey || 'Xem chi tiết bên dưới', icon: icons.map },
+    { title: 'Mùa tốt nhất', text: tour.best_season || 'Cả năm', icon: icons.season },
+    { title: 'Trạng thái', text: tour.status === 'active' ? 'Còn chỗ' : 'Hết chỗ', icon: icons.heart },
+    { title: 'Bữa ăn', text: tour.meal || 'Theo lịch trình', icon: icons.meal },
+  ];
+
+  return (
+    <div>
+      <div className="relative h-96 md:h-screen max-h-screen overflow-hidden rounded-3xl mb-12 shadow-2xl mt-12">
+        <img
+          src={tour.main_image_url || 'https://via.placeholder.com/1200x800'}
+          alt={tour.name}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 text-white">
+          <h1 className="text-5xl md:text-4xl font-bold mb-6 drop-shadow-2xl uppercase">
+            {tour.name}
+          </h1>
         
-                            ">
-                                <Swiper
-                            slidesPerView={1}
-                            spaceBetween={30}
-                            loop={true}
-                            navigation={true}
-                            pagination={{clickable: true}}
-                            modules={[Pagination, Navigation]}
-                            className=""
-                            >
-                                <SwiperSlide>
-                                    <div>
-                                        <img src={DemoImage} alt="" className='w-full h-[561px] rounded-[8px]' />
-                                    </div>
-                                </SwiperSlide>
+          <div className="flex flex-wrap gap-8 text-2xl md:text-3xl">
+            <div className="flex items-center gap-4 text-xl">
+              <FontAwesomeIcon icon={faClock} />
+              <span>{tour.duration_days} ngày</span>
+            </div>
+            <div className="flex items-center gap-4 text-xl">
+              <FontAwesomeIcon icon={faMap} />
+              {tour.destinations?.length ? (
+                <ul className="flex flex-wrap gap-x-3 gap-y-2">
+                  {tour.destinations.map(destination => (
+                    <li key={destination.slug}>
+                      <Link
+                        className="underline"
+                        title={`Xem các tour tại ${destination.name}`}
+                        to={`/destinations/${encodeURIComponent(destination.slug)}/tours`}
+                      >
+                        {destination.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : <span>Việt Nam</span>}
+            </div>
+          </div>
+        </div>
+      </div>
 
-                                <SwiperSlide>
-                                    <div className=''>
-                                        <img src={DemoImage}  alt="" className='w-full h-[561px] rounded-[8px] ' />
-                                    </div>
-                            
-                                </SwiperSlide> 
-                            
-                                
-                              </Swiper>
-                            </div>
-                    </div>
+      <LayoutContainer className="!px-[10px]">
+        <div className="flex flex-wrap">
+         
+          <div className="w-3/5 space-y-[80px]">
+             
+            <div className="flex flex-wrap">
+              <div className="w-3/4">
+                <h1 className="text-[32px] font-bold">{tour.name}</h1>
+              </div>
+              <div className="w-1/4 flex justify-end">
+                <div className="grid grid-rows-2 text-center drop-shadow-lg">
+                  <div className="bg-main px-[30px] rounded-t-md">
+                    <span className="text-[32px] text-white">{tour.duration_days}</span>
+                  </div>
+                  <div className="bg-white flex justify-center items-center rounded-b-md">
+                    <span>Ngày</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-                    <div className="flex flex-wrap px-[15px] space-y-10"> 
-                        {/* Phần Tổng quan */}
-                        <div className="space-y-8 px-[40px]">
-                            <h2 className="text-[28px]">Tổng quan</h2>
-                            <p className="text-[#505050]">
-                                Travel is the movement of people between relatively distant geographical locations, and can involve travel by foot, bicycle, automobile, train, boat, bus, airplane, or other means, with or without luggage, and can be one way or round trip. Travel can also include relatively short stays between successive movements.
-                            </p>
-                            <p className="text-[#505050]">
-                                 The origin of the word “travel” is most likely lost to history. The term “travel” may originate from the Old French word travail, which means ‘work’. According to the Merriam Webster dictionary, the first known use of the word travel was in the 14th century.
-                            </p>
-                            <h3 className="text-[30px]">
-                                Highlights
-                            </h3>
-                            <ul className="space-y-4 text-[#505050]">
-                                <li>
-                                    <FontAwesomeIcon icon={faCircleCheck} style={{color: '#4CAF50'}} className='pr-[10px]'/>
-                                    Trek to the world-famous Everest Base Camp
-                                </li>
-                                <li>
-                                     <FontAwesomeIcon icon={faCircleCheck} style={{color: '#4CAF50'}}  className='pr-[10px]' />
-                                     Enjoy the amazing view of the Himalayas from Kala Patthar
-                                </li>
-                                <li>
-                                     <FontAwesomeIcon icon={faCircleCheck} style={{color: '#4CAF50'}}  className='pr-[10px]' />
-                                     Travel through the Sherpa villages of Namche, Khumjung, Khunde, and Dingboche
-                                </li>
-                                <li>
-                                    <FontAwesomeIcon icon={faCircleCheck} style={{color: '#4CAF50'}}  className='pr-[10px]' />
-                                    Visit Tengboche the biggest and oldest monastery n the region.
-                                </li>
-                            </ul>
+            <div className="w-full">
+              <Swiper
+                slidesPerView={1}
+                loop={true}
+                navigation={true}
+                pagination={{ clickable: true }}
+                modules={[Pagination, Navigation]}
+                className="[&_.swiper-button-prev]:text-white [&_.swiper-button-next]:text-white [&_.swiper-pagination-bullet-active]:bg-white"
+              >
+                {tour.main_image_url && (
+                  <SwiperSlide>
+                    <img src={tour.main_image_url} alt={tour.name} className="w-full h-[561px] object-cover rounded-[8px]" />
+                  </SwiperSlide>
+                )}
+                {tour.images?.map((img: TourImage) => (
+                  <SwiperSlide key={img.image_id}>
+                    <img src={img.image_url} alt={img.alt_text || tour.name} className="w-full h-[561px] object-cover rounded-[8px]" />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+
+            <div className="px-[15px] space-y-10">
+              <div className="space-y-8 px-[40px]">
+                <h2 className="text-[28px]">Tổng quan</h2>
+                <div
+                  className="text-[#505050] whitespace-pre-line text-lg leading-8"
+                  dangerouslySetInnerHTML={{ __html: tour.description || 'Chưa có mô tả' }}
+                />
+              </div>
+
+              {tour.itineraries && tour.itineraries.length > 0 && (
+                <div className="px-[40px]">
+                  <h2 className="text-[28px] mb-[40px]">Hành trình chi tiết</h2>
+                  <ol>
+                    {tour.itineraries.map((day: Itinerary, idx: number) => (
+                      <li key={day.itinerary_id} className="relative pb-10 ms-4">
+                        <div className="absolute w-0.5 h-full bg-gray-300 top-8 left-0"></div>
+                        <div className="absolute w-[30px] h-[30px] bg-main rounded-full -start-3.5 border border-white flex items-center justify-center">
+                          {idx === tour.itineraries!.length - 1 ? (
+                            <FontAwesomeIcon icon={faMap} style={{ color: 'white', fontSize: '13px' }} />
+                          ) : (
+                            <FontAwesomeIcon icon={faLocationDot} style={{ color: 'white', fontSize: '13px' }} />
+                          )}
                         </div>
-                         {/* Chi tiết chuyến đi */}
-                         <div className="px-[40px]">
-                            <h2 className="text-[28px] mb-[40px]">Hành trình</h2>
-                            <ol>                  
-                                <li className=" relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300"></div>
-                                    <div className="absolute w-[30px] h-[30px] bg-main rounded-full -start-3.5 border border-white flex items-center justify-center">
-                                            <FontAwesomeIcon icon={faLocationDot} style={{color: 'white', fontSize: '13px'}} />
-                                    </div>
-                                    
-                                    <div className="pl-[35px] space-y-3"> 
-                                        <div className="flex flex-wrap text-[18px]">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 1: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                              
-                                                      
-                                                            <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                                Kathmandu to Pokhara (By flight or Bus), the city of Lakes, adventures and serenity.
-                                                            </span>
-                                                       
-                                                       
-                                                    
-                                                 
-                                                   
-                                                </div>
-                                               
-                                        </div>
-                                        <p className="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">Arrive at Tribhuwan International Airport, Kathmandu, you are welcomed by the team and then you will be transferred to your hotel. This trail goes through Ghorepani Poon Hill. Normally, the trek starts like Pokhara to Nayapul and ends like Phedi to Pokhara. While early travel tended to be slower, more dangerous, and more dominated by trade and migration, cultural and technological advances over many years have tended to mean that travel has become easier and more accessible. The evolution of technology in such diverse fields as horse tack and bullet trains has contributed to this trend.</p>
-                                    </div>
-                                </li>
-
-                                <li className="relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300 "></div>
-                                    <div className="absolute w-4 h-4 bg-main rounded-full mt-1.5 -start-1.5 border"></div>
-                                    <div className="pl-[35px] space-y-3">
-                                        <div className="flex flex-wrap text-[18px] ">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 2: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Drive to Nayapul and trek to Ulleri							
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="text-base font-normal text-gray-500 dark:text-gray-400">While early travel tended to be slower, more dangerous, and more dominated by trade and migration, cultural and technological advances over many years have tended to mean that travel has become easier and more accessible. The evolution of technology in such diverse fields as horse tack and bullet trains has contributed to this trend.</p>
-                                    </div>
-                                  
-                                </li>
-
-                                <li className="relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300 "></div>
-                                    <div className="absolute w-4 h-4 bg-main rounded-full mt-1.5 -start-1.5 border"></div>
-                                    <div className="pl-[35px] space-y-3">
-                                        <div className="flex flex-wrap text-[18px] ">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 3: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Trek to Ghorepani		
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="text-base font-normal text-gray-500 dark:text-gray-400">The Palace of Fifty five Windows: This magnificent palace was built during the reign of King Yakshya Malla in A.D. 1427 and was subsequently remodeled by King Bhupatindra Malla in the seventeenth century. Among the brick walls with their gracious setting and sculptural design, is a balcony with Fifty five Windows, considered to be a unique masterpiece of woodcarving.</p>
-                                    </div>
-                                  
-                                </li>
-
-                                <li className="relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300 "></div>
-                                    <div className="absolute w-4 h-4 bg-main rounded-full mt-1.5 -start-1.5 border"></div>
-                                    <div className="pl-[35px] space-y-3">
-                                        <div className="flex flex-wrap text-[18px] ">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 4: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Early trek to Poon Hill, Back to Ghorepani and Trek to Tadapani							
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="text-base font-normal text-gray-500 dark:text-gray-400">Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean. A small river named Duden flows by their place and supplies it with the necessary regelialia.</p>
-                                    </div>
-                                  
-                                </li>
-
-                                <li className=" relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300 "></div>
-                                    <div className="absolute w-4 h-4 bg-main rounded-full mt-1.5 -start-1.5 border"></div>
-                                    <div className="pl-[35px] space-y-3">
-                                        <div className="flex flex-wrap text-[18px] ">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 5: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Tadapani to Chomrong						
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="text-base font-normal text-gray-500 dark:text-gray-400">Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic life One day however a small line of blind text by the name of  Dan decided to leave for the far World of Grammar.</p>
-                                    </div>
-                                  
-                                </li>
-
-                                <li className="relative pb-10 ms-4">
-                                    <div className="absolute w-0.5 h-full bg-gray-300 "></div>
-                                    <div className="absolute w-4 h-4 bg-main rounded-full mt-1.5 -start-1.5 border"></div>
-                                    <div className="pl-[35px] space-y-3">
-                                        <div className="flex flex-wrap text-[18px] ">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 6: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Chomrong to Dobhan (Dovan)					
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="text-base font-normal text-gray-500 dark:text-gray-400">The Big Oxmox advised her not to do so because there were thousands of bad Commas, wild Question Marks and devious Semikoli, but the Little Blind Text didn’t listen.</p>
-                                    </div>
-                                  
-                                </li>
-
-                                <li className=" relative pb-10 ms-4">
-                                  
-                                    <div className="absolute w-[30px] h-[30px] bg-main rounded-full -start-3.5 border border-white flex items-center justify-center">
-                                            <FontAwesomeIcon icon={faMap} style={{color: 'white', fontSize: '13px'}} />
-                                    </div>
-
-                                    <div className="pl-[35px] space-y-3"> 
-                                        <div className="flex flex-wrap text-[18px]">
-                                                <div className="w-fit pr-[10px]">
-                                                    <span> Ngày 7: </span>                                             
-                                                </div>
-                                                <div className="w-3/4">
-                                                    <span className="mb-1 font-normal leading-none text-gray-400 dark:text-gray-500">
-                                                        Dovan to Deurali
-
-                                                    </span>
-                                                </div>
-                                        </div>
-                                        <p className="mb-4 text-base font-normal text-gray-500 dark:text-gray-400">When she reached the first hills of the Italic Mountains, she had a last view back on the skyline of her hometown Bookmarksgrove, the headline of Alphabet Village and the subline of her own road, the Line Lane. Pityful a rethoric question ran over her cheek.</p>
-                                    </div>
-                                </li>
-
-
-                                
-                            </ol>
+                        <div className="pl-[35px] space-y-3">
+                          <div className="flex flex-wrap text-[18px] font-semibold">
+                            <span>Ngày {day.day_number}:</span>
+                            <span className="ml-2 text-gray-600">{day.title}</span>
+                          </div>
+                          <p
+                            className="text-base text-gray-500"
+                            dangerouslySetInnerHTML={{ __html: day.description || '' }}
+                          />
                         </div>
-                        {/* Phần Chi phí  */}
-                        <div className="space-y-8 px-[40px]">
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* CHI PHÍ */}
+              <div className="space-y-8 px-[40px]">
                             <div>
                                 <h2 className="text-[28px]">Chi phí</h2>
                             </div>
@@ -594,9 +449,6 @@ function Overview () {
                                 
                                 </ul>
                            </div>
-
-                          
-                         
                         </div>
                         {/* Phần bản đồ */}
                         <div className="space-y-4 px-[40px]">
@@ -697,52 +549,74 @@ function Overview () {
                        
 
 
-                    </div>
-                </div>
-
-                <div className="w-2/5 ">
-                    <div className="flex flex-wrap items-center justify-end drop-shadow-2xl ">
-                        <div className="bg-gray-100 px-[30px] py-[40px] rounded-[10px]">
-                            <div className="bg-white rounded-[10px] px-[20px] space-y-6">
-                                <div className="pt-[40px]">
-                                    <span className="text-[13px]">Từ</span>
-                                    <div>
-                                        <span className="text-[28px]">5.000.000đ</span>
-                                        <span className="text-[14px] text-[#505050]"> / Người</span>
-                                    </div>                                      
-                                </div>
-                                <div>
-                                    <button className="bg-main text-white py-[20px] w-full font-[700] text-[18px]">
-                                        Đặt lịch ngay
-                                    </button>
-                                </div>
-                                <div className="px-[10px] py-[24px] text-[14px]">
-                                    <span>Cần hỗ trợ đặt chỗ? </span>
-                                    <a href="" className="text-main">Gửi tin nhắn cho chúng tôi</a>
-                                </div>
-                            </div>
-                          
-                        </div>
-                    </div>
-                    
-                    <div className="flex flex-wrap items-center justify-start  pl-[125px] py-[50px]">
-                        <ul className="space-y-8">
-                            {InfoSidebar.map((item) => (
-                               <RenderSidebar
-                                    key={item.id}
-                                    sidebar={item}
-                               />
-                            ))}
-                        </ul>
-                    </div>
-                    
                   
-                </div>
-                
+                    
             </div>
-        </LayoutContainer>
-    </div>
-    );
-}
+          </div>
 
-export default memo(Overview);
+          {/* SIDEBAR BÊN PHẢI – ĐÃ CHỈNH SỬA PHẦN GIÁ */}
+          <div className="w-2/5">
+            <div className="flex justify-end drop-shadow-2xl mb-10">
+              <div className="bg-gray-100 px-[30px] py-[40px] rounded-[10px]">
+                <div className="bg-white rounded-[10px] px-[20px] space-y-6">
+                  {/* PHẦN GIÁ ĐÃ CHỈNH SỬA ĐỂ HIỂN THỊ NHIỀU TUỲ CHỌN */}
+                  <div className="pt-[40px] space-y-4">
+                    
+                    {/* Lặp qua danh sách giá đã sắp xếp */}
+                    {priceDisplayList.map((option, index) => {
+                      const discount = normalizeDiscountPercent(tour.discount_percent);
+                      const discountedPrice = getDiscountedPrice(option.price, discount);
+                      return (
+                        <div key={option.price_option_id || index} className={`${index > 0 ? 'pt-4 border-t' : ''}`}>
+                            <div className="mb-1 flex flex-col items-start gap-1 text-[14px] font-semibold text-[#505050]">
+                                <span>Giá {option.option_name}</span>
+                                {discount > 0 && <span className="inline-flex whitespace-nowrap rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-600">Tiết kiệm {discount}%</span>}
+                            </div>
+                            <div>
+                                {discount > 0 && <span className="mr-2 text-sm text-gray-400 line-through">{Number(option.price).toLocaleString('vi-VN')}đ</span>}
+                                <span className="text-[28px] font-bold text-orange-600">
+                                    {(discount > 0 ? discountedPrice : Number(option.price)).toLocaleString('vi-VN')}đ
+                                </span>
+                                <span className="text-[14px] text-[#505050]"> / {option.option_name}</span>
+                            </div>
+                        </div>
+                      );
+                    })}
+
+                  </div>
+
+                  <button onClick={() => setShowBookingPopup(true)} className="bg-main text-white py-[20px] w-full font-bold text-[18px] rounded-md hover:opacity-90 transition">
+                    Đặt lịch ngay
+                  </button>
+                  <div className="text-center text-[14px]">
+                    <span>Cần hỗ trợ? </span>
+                    <a href="/contact" className="text-main font-medium">Gửi tin nhắn</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pl-[125px] py-[50px]">
+              <ul className="space-y-8">
+                {sidebarItems.map((item, idx) => (
+                  <li key={idx} className="space-y-2">
+                    <div className="flex items-center gap-3">
+                      {item.icon}
+                      <label className="text-[13px] text-[#06162666]">{item.title}</label>
+                    </div>
+                    <span className="text-[15px] text-[#505050] block ml-8">{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+        {showBookingPopup && tour && (
+        <PopupBookingComponent tour={tour as TourWithPriceOptions} onClose={() => setShowBookingPopup(false)} />
+)}
+      </LayoutContainer>
+    </div>
+  );
+};
+
+export default TourDetail;

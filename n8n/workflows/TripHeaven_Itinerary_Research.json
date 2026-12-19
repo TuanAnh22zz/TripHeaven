@@ -1,0 +1,177 @@
+{
+  "id": "TripHeaven_Itinerary_Research",
+  "name": "TH_RES_00_Itinerary_Research",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "jobId",
+              "type": "string"
+            },
+            {
+              "name": "attempt",
+              "type": "number"
+            },
+            {
+              "name": "callbackToken",
+              "type": "string"
+            },
+            {
+              "name": "executionId",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "b37fc149b62b7d867483c0a32fedee92",
+      "name": "Receive itinerary research",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(e.jobId) || !Number.isInteger(e.attempt) || e.attempt < 1 || e.attempt > 5 ||\n    typeof e.executionId !== 'string' || !e.executionId || e.executionId.length > 64 || !/^[a-f0-9]{64}$/.test(e.callbackToken)) {\n  throw new Error('INVALID_SPECIALIST_INPUT');\n}\nreturn [{json: { jobId: e.jobId, attempt: e.attempt, executionId: e.executionId, callbackToken: e.callbackToken }}];"
+      },
+      "id": "8a2fa457b8bc8abb3524f13b8f15eb86",
+      "name": "Validate research context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        245,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TripHeaven_Activity_Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobId": "={{ $('Validate research context').first().json.jobId }}",
+            "attempt": "={{ $('Validate research context').first().json.attempt }}",
+            "callbackToken": "={{ $('Validate research context').first().json.callbackToken }}",
+            "executionId": "={{ $('Validate research context').first().json.executionId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobId",
+              "displayName": "jobId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "callbackToken",
+              "displayName": "callbackToken",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "75578e3ff6f26a08edf568c6427ebfbe",
+      "name": "Activity_Research",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Nguồn lịch trình\nKiểm job token và điều phối chuyên viên hoạt động.\nInput: job/lần chạy/token. Output: tập ứng viên SerpApi và danh mục TripHeaven.\nLỗi callback được chuyển cho Orchestrator. Google Search Grounding chỉ trả trực tiếp cho chủ tour và không lưu ở đây.",
+        "width": 790,
+        "height": 370,
+        "color": 4
+      },
+      "id": "7ea0183c6f839aee109d16852d73e4ca",
+      "name": "Nguồn lịch trình",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -205
+      ]
+    }
+  ],
+  "connections": {
+    "Receive itinerary research": {
+      "main": [
+        [
+          {
+            "node": "Validate research context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate research context": {
+      "main": [
+        [
+          {
+            "node": "Activity_Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "id": "7df91176e9f96626",
+      "name": "TH · Research Specialists"
+    }
+  ]
+}

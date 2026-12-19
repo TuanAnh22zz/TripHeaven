@@ -5,7 +5,7 @@ import Image1 from '../../assets/images/Introduction/img-2-1.jpg'
 //@ts-ignore
 import Image2 from '../../assets/images/Introduction/img-2-2.jpg'
 import Button from '../All/Button';
-import useAnimationScroll from '../../Hook/Animation/useAnimationScroll';
+import useAnimationScroll from '../../hook/Animation/useAnimationScroll';
 
 interface InfoProps { 
     sub_title: string,

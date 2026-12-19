@@ -25,7 +25,10 @@ function Banner ({text1= '', text2='', text3='', link1="", link2="", link3=""}) 
                 </div>
             </LayoutContainer>
         </div>
+
+        
     );
+
 }
 
 export default memo(Banner)

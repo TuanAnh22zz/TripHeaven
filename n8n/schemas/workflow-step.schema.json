@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TripHeaven workflow step callback",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attempt",
+    "executionId",
+    "step"
+  ],
+  "properties": {
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "step": {
+      "enum": [
+        "start",
+        "supervisor",
+        "discovery",
+        "flight",
+        "hotel",
+        "destination",
+        "food",
+        "transport",
+        "activity",
+        "planner",
+        "quality",
+        "optimizer",
+        "validation",
+        "error"
+      ]
+    },
+    "event": {
+      "$ref": "#/$defs/progressEvent"
+    }
+  },
+  "$defs": {
+    "progressEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "jobId",
+        "taskId",
+        "executionId",
+        "stage",
+        "taskType",
+        "status",
+        "messageCode",
+        "occurredAt",
+        "attempt",
+        "sequenceNumber"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "eventId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "taskId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "executionId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "stage": {
+          "enum": [
+            "start",
+            "supervisor",
+            "discovery",
+            "flight",
+            "hotel",
+            "destination",
+            "food",
+            "transport",
+            "activity",
+            "planner",
+            "quality",
+            "optimizer",
+            "validation",
+            "error"
+          ]
+        },
+        "taskType": {
+          "enum": [
+            "start",
+            "supervisor",
+            "discovery",
+            "flight",
+            "hotel",
+            "destination",
+            "food",
+            "transport",
+            "activity",
+            "planner",
+            "quality",
+            "optimizer",
+            "validation",
+            "error"
+          ]
+        },
+        "status": {
+          "enum": [
+            "RUNNING",
+            "FAILED"
+          ]
+        },
+        "messageCode": {
+          "enum": [
+            "STEP_STARTED",
+            "CALLBACK_FAILURE"
+          ]
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "sequenceNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14
+        }
+      }
+    }
+  }
+}

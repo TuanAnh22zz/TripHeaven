@@ -1,12 +1,13 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { Unique } from 'sequelize-typescript';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateCategoryDto {
     @IsString({message: "Name phải là chuỗi"}) 
     @IsNotEmpty({message: "Name không được bỏ trống"})
     name: string
 
-    @IsOptional({message: "SortOrder không được trùng"})
-    sortOrder: number
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    sortOrder?: number;
 
 }

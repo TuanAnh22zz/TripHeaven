@@ -21,10 +21,10 @@ import {faFacebookF, faInstagram, faGithub, faPinterest} from "@fortawesome/free
 function Footer () {
     return (
         <div className='bg-black'>
-        <LayoutContainer>
+        <LayoutContainer className='!px-4 lg:!px-[80px]'>
             <div className='flex flex-wrap text-white'>
 
-                <div className='grid grid-cols-3 gap-x-[80px]'>
+                <div className='grid w-full gap-6 sm:grid-cols-2 xl:grid-cols-3'>
                     
                         <div className='flex items-center gap-4'>
                             <div className='w-1/4'>
@@ -50,10 +50,10 @@ function Footer () {
                             </div>
                         </div>
 
-                        <div className='flex items-center gap-4 justify-end'>
-                            <div>
+                        <div className='flex min-w-0 items-center xl:justify-end'>
+                            <div className='w-full max-w-[400px]'>
                                 <div className="relative">
-                                    <input type="search" id="default-search" className="w-[400px] block p-5 ps-5 text-sm border-main solid border-[2px] rounded-lg bg-black" placeholder="Nhập Email..." required />
+                                    <input type="search" id="default-search" className="block w-full p-5 pe-20 text-sm border-main solid border-[2px] rounded-lg bg-black" placeholder="Nhập Email..." required />
                                     <button type="submit" className="text-white bg-main absolute end-2.5 bottom-3.5 font-medium rounded-lg text-sm px-4 py-2">Gửi</button>
 
                                 </div>                                        
@@ -66,13 +66,13 @@ function Footer () {
 
             <hr  className='mt-[80px] border-main'/> 
             <div className='flex flex-wrap mt-[50px]'>
-                <div className='grid grid-cols-4'>
+                <div className='grid w-full gap-8 sm:grid-cols-2 xl:grid-cols-4'>
                     <div className='text-white space-y-6'>
                         <Link to="/">
                             <img src={LogoImage1} alt="" />
                         </Link>
                         <p>Trip Heaven mang đến hành trình khám phá trọn vẹn với dịch vụ chuyên nghiệp, điểm đến độc đáo và trải nghiệm đáng nhớ cho mọi du khách.</p>
-                        <div className='grid grid-cols-4 gap-x-[20px]'>
+                        <div className='flex flex-wrap gap-2.5'>
                                 <div className='w-[45px] h-[45px] rounded-[50%] solid border-white border-[2px] flex items-center justify-center'>
                                     <a href="https://www.facebook.com/anh.tuan.nguyen.372199/" className='flex items-center justify-center'>
                                         <FontAwesomeIcon icon={faFacebookF} />
@@ -96,7 +96,7 @@ function Footer () {
                             
                         </div>
                     </div>
-                    <div className='text-white space-y-6 pl-[70px]'>
+                    <div className='text-white space-y-6'>
                         <div className='space-y-2'>
                             <h4 className='font-[600] text-[20px]'>Danh mục</h4>
                             <hr className='w-[30%] border-main border-[1px]'/>
@@ -128,7 +128,7 @@ function Footer () {
                                 </ul>
                         </div>
                     </div>
-                    <div className='text-white space-y-6'>
+                    <div className='min-w-0 text-white space-y-6'>
                         <div className='space-y-2'>
                             <h4 className='font-[600] text-[20px]'>Liên hệ</h4>
                             <hr className='w-[20%] border-main border-[1px]'/>
@@ -141,7 +141,7 @@ function Footer () {
                                     </li>
                                     <li  className='flex items-center gap-x-[10px]'>
                                         <FontAwesomeIcon icon={faEnvelope} />                                       
-                                        <a href="mailto:nguyentuananh22042004@gmail.com">nguyentuananh22042004@gmail.com</a>
+                                        <a className='min-w-0 break-all' href="mailto:nguyentuananh22042004@gmail.com">nguyentuananh22042004@gmail.com</a>
                                     </li>
                                     <li  className='flex items-center gap-x-[10px]'>
                                         <FontAwesomeIcon icon={faPhone} />
@@ -150,7 +150,7 @@ function Footer () {
                             </ul>
                         </div>
                     </div>
-                    <div className='text-white space-y-6 pl-[30px]'>
+                    <div className='text-white space-y-6'>
                          <div className='space-y-2'>
                             <h4 className='font-[600] text-[20px]'>Hình ảnh</h4>
                             <hr className='w-[20%] border-main border-[1px]'/>
@@ -180,7 +180,7 @@ function Footer () {
             <hr  className='mt-[80px] border-main'/> 
 
             <div className='flex flex-wrap mt-[20px]'>
-                <div className='grid grid-cols-2 gap-x-[340px]'>
+                <div className='grid w-full gap-4 lg:grid-cols-2'>
                     <div className='flex'>
                         <div className='flex items-center justify-center'>
                             <div> 
@@ -198,7 +198,7 @@ function Footer () {
                           
                         </div>
                     </div>
-                    <div className='flex justify-end'>
+                    <div className='flex lg:justify-end'>
                         <div className='text-white flex items-center justify-center'>
                             <div>
                                 <span>Chính sách bảo mật</span>

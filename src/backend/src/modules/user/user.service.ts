@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import {User} from 'src/models/UserModel/user.model'
+import { User, UserRoles } from 'src/models/UserModel/user.model'
 import { JwtService } from '@nestjs/jwt';
 import { Op } from 'sequelize';
 
@@ -14,6 +14,31 @@ export class UserService {
 
   async findByEmail(email: string) { 
       return await this.userModel.findOne({where: {email}})
+  }
+
+  async findByGoogleId(googleId: string): Promise<User | null> {
+    return this.userModel.findOne({
+      where: { google_id: googleId },
+    });
+  }
+
+  async createGoogleUser(profile: {
+    googleId: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    avatarUrl?: string;
+  }): Promise<User> {
+    return this.userModel.create({
+      username: `google_${profile.googleId}`,
+      google_id: profile.googleId,
+      email: profile.email.toLowerCase(),
+      password: null,
+      first_name: profile.firstName ?? null,
+      last_name: profile.lastName ?? null,
+      avatar_url: profile.avatarUrl ?? null,
+      role: UserRoles.Customer,
+    } as any);
   }
 
 
@@ -47,7 +72,7 @@ export class UserService {
   }
 
   findAll() {
-    return this.userModel.findAll()
+    return this.userModel.findAll({ attributes: { exclude: ['password', 'google_id'] } });
   }
 
   findOne(id: number) {
